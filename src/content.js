@@ -3,28 +3,28 @@ export const STORAGE_KEY = 'synclink-site-content';
 export const DEFAULT_CONTENT = {
   siteName: 'SYNCLINK',
   tagline: 'Synchronizing the Connected Future',
-  heroDescription: 'How vehicles see, sense and talk to each other. Expert sessions, hands-on activities and interactive experiences, with no registration fee.',
+  heroDescription: 'Explore IoT and robotics, edge AI, aerospace communication, and computer vision through expert-led sessions, practical activities, and interactive experiences.',
   eventDate: '2026-12-15',
   venue: 'Aryabhatt Auditorium',
   university: 'Silver Oak University',
   entry: 'No registration fee',
-  aboutTitle: 'Learn it. Explore it. Experience it.',
-  aboutDescription: 'SYNCLINK looks at the technologies behind intelligent, connected vehicles. You hear from experts, work through guided activities and try the technology yourself.',
-  topicsTitle: 'Four topics on how vehicles see, sense and communicate',
-  topicsDescription: 'Each topic starts from the basics, so you do not need prior experience in vehicular technology.',
+  aboutTitle: 'Explore intelligent systems. Build practical insight.',
+  aboutDescription: 'SYNCLINK brings together connected devices, robotics, edge AI, aerospace communication, and computer vision. Hear from experts, explore real-world applications, and take part in practical activities.',
+  topicsTitle: 'Four domains shaping an intelligent future',
+  topicsDescription: 'Expert-led sessions and hands-on experiences explore connected devices, edge intelligence, wireless systems, and computer vision.',
   topics: [
-    { category: 'Vision', title: 'Computer Vision for Smart Vehicles', description: 'How computers identify cars, pedestrians and traffic signs in images.' },
-    { category: 'Traffic', title: 'Smart Traffic Management', description: 'How simple rules can control traffic lights and reduce waiting times.' },
-    { category: 'Sensing', title: 'Sensors & Smart Vehicle Systems', description: 'How parking sensors detect obstacles and trigger alerts.' },
-    { category: 'Communication', title: 'Connected Vehicles & Communication Basics', description: 'How vehicles communicate with each other by sending messages such as “Obstacle Ahead.”' }
+    { category: 'Domain 01', title: 'IoT & Robotics', description: 'Exploring connected devices, intelligent automation, robotics systems and their applications in modern industries and smart environments.' },
+    { category: 'Domain 02', title: 'Edge AI', description: 'Understanding how artificial intelligence is deployed directly on edge devices, enabling real-time processing, intelligent decision-making and low-latency applications.' },
+    { category: 'Domain 03', title: 'Aerospace & Wireless Communication', description: 'Exploring modern communication technologies, wireless networks, aerospace communication systems and their role in connected and intelligent infrastructure.' },
+    { category: 'Domain 04', title: 'Computer Vision', description: 'Understanding how machines interpret and analyse visual information through image processing, object detection, recognition and real-world vision-based applications.' }
   ],
   scheduleTitle: 'Plan your day',
   scheduleDescription: 'The schedule is tentative and may be updated during final planning.',
   schedule: [
     { start: '09:30', end: '10:00', category: 'Registration', title: 'Registration', description: 'Check in, collect your badge, and get set for the day.' },
     { start: '10:00', end: '10:15', category: 'Welcome', title: 'Opening & Welcome', description: 'Welcome, event overview, and a look at the day ahead.' },
-    { start: '10:15', end: '11:30', category: 'Learn', title: 'Technical Session 1', description: 'Discover computer vision and smarter traffic systems.' },
-    { start: '11:30', end: '12:45', category: 'Learn', title: 'Technical Session 2', description: 'Explore vehicle sensors and connected-car communication.' },
+    { start: '10:15', end: '11:30', category: 'Learn', title: 'Technical Session 1', description: 'Explore connected devices, intelligent robotics, and edge AI applications.' },
+    { start: '11:30', end: '12:45', category: 'Learn', title: 'Technical Session 2', description: 'Discover aerospace communication, wireless networks, and computer vision.' },
     { start: '12:45', end: '13:45', category: 'Break', title: 'Lunch Break', description: 'Take a break and connect with other attendees.' },
     { start: '13:45', end: '15:15', category: 'Explore', title: 'Hands-on Activities', description: 'Try guided activities and put the technology into practice.' },
     { start: '15:15', end: '16:30', category: 'Experience', title: 'Interactive Experiences', description: 'Get involved with demonstrations and practical experiences.' },
@@ -110,6 +110,15 @@ export const CONTENT_GROUPS = [
   }
 ];
 
+const PREVIOUS_DEFAULT_TOPICS = [
+  { category: 'Vision', title: 'Computer Vision for Smart Vehicles', description: 'How computers identify cars, pedestrians and traffic signs in images.' },
+  { category: 'Traffic', title: 'Smart Traffic Management', description: 'How simple rules can control traffic lights and reduce waiting times.' },
+  { category: 'Sensing', title: 'Sensors & Smart Vehicle Systems', description: 'How parking sensors detect obstacles and trigger alerts.' },
+  { category: 'Communication', title: 'Connected Vehicles & Communication Basics', description: 'How vehicles communicate with each other by sending messages such as “Obstacle Ahead.”' }
+];
+const PREVIOUS_DEFAULT_TOPICS_TITLE = 'Four topics on how vehicles see, sense and communicate';
+const PREVIOUS_DEFAULT_TOPICS_DESCRIPTION = 'Each topic starts from the basics, so you do not need prior experience in vehicular technology.';
+
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
 }
@@ -167,22 +176,36 @@ function normalize(saved) {
         if (key === 'schedule' && typeof savedItem.start !== 'string' && typeof savedItem.time === 'string') {
           savedItem = { ...savedItem, ...parseLegacyTimeRange(savedItem.time, item) };
         }
+        const normalizedItem = {};
         Object.keys(item).forEach((itemKey) => {
           if (typeof savedItem[itemKey] !== 'string' && key === 'schedule' && itemKey === 'category') {
-            item[itemKey] = inferLegacyScheduleCategory(savedItem.title || item.title);
+            normalizedItem[itemKey] = inferLegacyScheduleCategory(savedItem.title || item.title);
           } else if (typeof savedItem[itemKey] !== 'string') {
             throw new Error(`Saved ${key} content is missing ${itemKey}.`);
           } else {
-            item[itemKey] = savedItem[itemKey];
+            normalizedItem[itemKey] = savedItem[itemKey];
           }
         });
-        return item;
+        if (key === 'topics') {
+          const previousTopic = PREVIOUS_DEFAULT_TOPICS[index];
+          const isUneditedDefault = Object.keys(previousTopic).every(
+            (itemKey) => savedItem[itemKey] === previousTopic[itemKey]
+          );
+          if (isUneditedDefault) return { ...item };
+        }
+        return normalizedItem;
       });
     } else if (saved[key] !== undefined) {
       if (typeof saved[key] !== 'string') throw new Error(`Saved ${key} content must be text.`);
       result[key] = saved[key];
     }
   });
+  if (saved.topicsTitle === PREVIOUS_DEFAULT_TOPICS_TITLE) {
+    result.topicsTitle = DEFAULT_CONTENT.topicsTitle;
+  }
+  if (saved.topicsDescription === PREVIOUS_DEFAULT_TOPICS_DESCRIPTION) {
+    result.topicsDescription = DEFAULT_CONTENT.topicsDescription;
+  }
   return result;
 }
 

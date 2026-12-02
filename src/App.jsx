@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   CONTENT_GROUPS,
@@ -13,57 +12,61 @@ import {
   saveContent,
   STORAGE_KEY
 } from './content.js';
+import {
+  getAdminCredentials,
+  saveAdminCredentials,
+  verifyAdminCredentials
+} from './adminAuth.js';
 
 const takeawayItems = [
   {
-    title: 'See the road through AI',
-    description: 'Recognize cars, pedestrians, and traffic signs with computer vision.'
+    title: 'Build with connected devices',
+    description: 'See how IoT, automation, and robotics can solve practical problems.'
   },
   {
-    title: 'Manage smarter traffic',
-    description: 'Use simple rules to control traffic lights and reduce waiting times.'
+    title: 'Think at the edge',
+    description: 'Understand how nearby devices make fast, intelligent decisions.'
   },
   {
-    title: 'Understand vehicle sensors',
-    description: 'Learn how sensors detect nearby obstacles and trigger alerts.'
+    title: 'Connect across distances',
+    description: 'Discover how wireless and aerospace communication support infrastructure.'
   },
   {
-    title: 'Connect vehicles',
-    description: 'See how vehicles share useful messages such as “Obstacle Ahead.”'
+    title: 'Give machines visual insight',
+    description: 'Explore how image processing and object detection interpret the world.'
   },
   {
-    title: 'Explore future possibilities',
-    description: 'Find ideas for research, innovation, and teamwork across disciplines.'
+    title: 'Explore ideas across domains',
+    description: 'Find new ways to apply emerging technologies in industry and smart environments.'
   }
 ];
-const routeDurationSeconds = 50;
-gsap.registerPlugin(MotionPathPlugin, ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger);
 
 function getTopicKind(topic, index) {
   const text = `${topic?.category || ''} ${topic?.title || ''}`.toLowerCase();
-  if (/vision|image|camera|computer/.test(text)) return 'vision';
-  if (/traffic|road|signal|light/.test(text)) return 'traffic';
-  if (/sensor|sensing|parking|obstacle/.test(text)) return 'sensing';
-  if (/communication|connected|vehicle|network|message/.test(text)) return 'communication';
-  return ['vision', 'traffic', 'sensing', 'communication'][index] || 'communication';
+  if (/vision|image|camera|object detection|recognition/.test(text)) return 'vision';
+  if (/aerospace|wireless|communication|satellite|network/.test(text)) return 'aerospace';
+  if (/edge|artificial intelligence|\bai\b|low.latency|chip/.test(text)) return 'edge-ai';
+  if (/iot|robot|automation|connected device|smart environment/.test(text)) return 'robotics';
+  return ['robotics', 'edge-ai', 'aerospace', 'vision'][index] || 'vision';
 }
 
 const topicImages = {
-  vision: {
+  robotics: {
+    url: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=960&q=80',
+    description: 'A robot representing connected devices and intelligent automation.'
+  },
+  'edge-ai': {
     url: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=960&q=80',
-    description: 'Electronic camera and computer hardware used for visual recognition.'
+    description: 'A close-up circuit board representing AI processing on edge devices.'
   },
-  traffic: {
-    url: 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=960&q=80',
-    description: 'Urban street illustrating traffic flow and road management.'
+  aerospace: {
+    url: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=960&q=80',
+    description: 'A connected view of Earth representing wireless and aerospace communications.'
   },
-  sensing: {
-    url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=960&q=80',
-    description: 'Engineer working with sensing and measurement technology.'
-  },
-  communication: {
-    url: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=960&q=80',
-    description: 'Modern vehicle representing connected vehicle communication.'
+  vision: {
+    url: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=960&q=80',
+    description: 'A camera representing image processing and computer vision.'
   }
 };
 
@@ -88,40 +91,48 @@ function useContent() {
   return [content, setContent];
 }
 
-function VehicleIllustration() {
+function EventTechIllustration() {
   return (
     <figure className="illustration">
-      <svg viewBox="0 0 560 240" role="img" aria-label="One vehicle sends an Obstacle Ahead message to the vehicle behind it">
-        <rect x="0" y="150" width="560" height="70" rx="6" fill="#12334B" />
-        <line x1="0" y1="188" x2="560" y2="188" stroke="#FFFFFF" strokeWidth="3" strokeDasharray="24 18" opacity=".8" />
-        <g transform="translate(30 0)">
-          <rect x="0" y="118" width="120" height="32" rx="8" fill="#2878A5" />
-          <rect x="24" y="96" width="68" height="26" rx="7" fill="#2878A5" />
-          <rect x="32" y="102" width="52" height="14" rx="3" fill="#0A2235" opacity=".7" />
-          <circle cx="26" cy="152" r="11" fill="#0A2235" stroke="#FFFFFF" strokeWidth="3" />
-          <circle cx="94" cy="152" r="11" fill="#0A2235" stroke="#FFFFFF" strokeWidth="3" />
+      <svg viewBox="0 0 560 240" role="img" aria-label="Connected robotics, edge AI, aerospace communication, and computer vision">
+        <rect x="0" y="0" width="560" height="220" rx="6" fill="#0A2235" />
+        <g fill="none" stroke="#2878A5" strokeWidth="2">
+          <path d="M142 112H210M338 112h48M274 70V43m0 142v-24" strokeDasharray="5 6" />
+          <path d="M150 76c20-20 38-20 55 0m-55 72c20 20 38 20 55 0m145-72c14-18 25-18 39 0m-39 72c14 18 25 18 39 0" opacity=".7" />
+          <circle cx="176" cy="112" r="4" fill="#8DD5F1" />
+          <circle cx="366" cy="112" r="4" fill="#8DD5F1" />
         </g>
-        <g transform="translate(230 0)">
-          <rect x="0" y="118" width="120" height="32" rx="8" fill="#FFFFFF" />
-          <rect x="24" y="96" width="68" height="26" rx="7" fill="#FFFFFF" />
-          <rect x="32" y="102" width="52" height="14" rx="3" fill="#0A2235" opacity=".7" />
-          <circle cx="26" cy="152" r="11" fill="#0A2235" stroke="#2878A5" strokeWidth="3" />
-          <circle cx="94" cy="152" r="11" fill="#0A2235" stroke="#2878A5" strokeWidth="3" />
+        <g transform="translate(52 62)">
+          <rect x="20" y="10" width="65" height="56" rx="12" fill="#2878A5" />
+          <rect x="31" y="24" width="9" height="9" rx="4" fill="#EAF4FB" />
+          <rect x="65" y="24" width="9" height="9" rx="4" fill="#EAF4FB" />
+          <path d="M42 48h21m-32 19-9 17m62-17 10 17m-53-6h43v27H41z" fill="#12334B" stroke="#EAF4FB" strokeWidth="3" strokeLinejoin="round" />
+          <path d="M52 93v13m21-13v13" stroke="#EAF4FB" strokeWidth="3" strokeLinecap="round" />
+          <text x="52" y="132" textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="10" fill="#EAF4FB">IoT + ROBOTICS</text>
         </g>
-        <rect x="474" y="150" width="6" height="14" fill="#EAF4FB" />
-        <rect x="524" y="150" width="6" height="14" fill="#EAF4FB" />
-        <rect x="470" y="126" width="64" height="24" fill="#2878A5" />
-        <rect x="488" y="126" width="8" height="24" fill="#0A2235" />
-        <rect x="508" y="126" width="8" height="24" fill="#0A2235" />
-        <path d="M 218 124 A 14 14 0 0 0 218 144" fill="none" stroke="#2878A5" strokeWidth="3" strokeLinecap="round" />
-        <path d="M 208 116 A 26 26 0 0 0 208 152" fill="none" stroke="#2878A5" strokeWidth="3" strokeLinecap="round" />
-        <path d="M 198 108 A 38 38 0 0 0 198 160" fill="none" stroke="#2878A5" strokeWidth="3" strokeLinecap="round" />
-        <line x1="208" y1="80" x2="208" y2="98" stroke="#2878A5" strokeWidth="2" strokeDasharray="3 4" />
-        <polygon points="200,66 216,66 208,78" fill="#2878A5" />
-        <rect x="120" y="30" width="176" height="36" rx="6" fill="#2878A5" />
-        <text x="208" y="53" textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="14" fontWeight="600" letterSpacing="1.1" fill="#0A2235">OBSTACLE AHEAD</text>
+        <g transform="translate(216 63)">
+          <rect x="0" y="12" width="116" height="92" rx="10" fill="#12334B" stroke="#8DD5F1" strokeWidth="3" />
+          <path d="M-9 28h9m-9 18h9m-9 18h9m-9 18h9m116-60h9m-9 18h9m-9 18h9m-9 18h9M23 3v9m18-9v9m18-9v9m18-9v9m18-9v9M23 104v9m18-9v9m18-9v9m18-9v9m18-9v9" stroke="#8DD5F1" strokeWidth="3" strokeLinecap="round" />
+          <text x="58" y="54" textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="12" fontWeight="700" fill="#EAF4FB">EDGE</text>
+          <text x="58" y="75" textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="17" fontWeight="700" fill="#8DD5F1">AI</text>
+          <text x="58" y="132" textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="10" fill="#EAF4FB">REAL-TIME DECISIONS</text>
+        </g>
+        <g transform="translate(385 31)">
+          <rect x="38" y="24" width="48" height="35" rx="6" fill="#2878A5" stroke="#EAF4FB" strokeWidth="2" />
+          <path d="M62 24V9m-8 15 8-11 8 11M44 41H10v28h34m42-28h34v28H86" fill="none" stroke="#EAF4FB" strokeWidth="2" />
+          <path d="M10 47h34m42 0h34m-76-11h34m8 0h34m-76 21h34m8 0h34" stroke="#8DD5F1" strokeWidth="2" />
+          <path d="M50 59v12q12 10 24 0V59" fill="#12334B" stroke="#EAF4FB" strokeWidth="2" />
+          <text x="62" y="94" textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="9" fill="#EAF4FB">AEROSPACE LINK</text>
+        </g>
+        <g transform="translate(432 151)">
+          <rect x="0" y="8" width="58" height="37" rx="8" fill="#2878A5" stroke="#EAF4FB" strokeWidth="2" />
+          <circle cx="29" cy="26" r="12" fill="#0A2235" stroke="#8DD5F1" strokeWidth="3" />
+          <circle cx="29" cy="26" r="4" fill="#8DD5F1" />
+          <path d="M9 8V2h12v6M-8 19h8m58 0h8M8 52h42" stroke="#EAF4FB" strokeWidth="2" strokeLinecap="round" />
+          <text x="29" y="69" textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="9" fill="#EAF4FB">VISION</text>
+        </g>
       </svg>
-      <figcaption>Vehicle A warns the vehicle behind it</figcaption>
+      <figcaption>Connected technologies turn data into action</figcaption>
     </figure>
   );
 }
@@ -243,49 +254,114 @@ function VehicleIntro({ onFinish }) {
   );
 }
 
-function ScheduleTrack({ items, refs, svgRef, pathRef, trainRef, selectedIndex, activeIndex }) {
+function RailTrack({ pathRef, isMobile }) {
+  const [geometry, setGeometry] = useState(null);
+
+  useLayoutEffect(() => {
+    const path = pathRef.current;
+    if (!path) return undefined;
+
+    const length = path.getTotalLength();
+    const pointAt = (distance) => path.getPointAtLength(Math.max(0, Math.min(length, distance)));
+    const railA = [];
+    const railB = [];
+    const railStep = 5;
+
+    for (let distance = 0; distance <= length; distance += railStep) {
+      const point = pointAt(distance);
+      const before = pointAt(distance - 1);
+      const after = pointAt(distance + 1);
+      const tangentLength = Math.hypot(after.x - before.x, after.y - before.y) || 1;
+      const normalX = -(after.y - before.y) / tangentLength;
+      const normalY = (after.x - before.x) / tangentLength;
+      railA.push(`${point.x + normalX * 11},${point.y + normalY * 11}`);
+      railB.push(`${point.x - normalX * 11},${point.y - normalY * 11}`);
+    }
+
+    const sleepers = [];
+    for (let distance = 8; distance < length; distance += 28) {
+      const point = pointAt(distance);
+      const before = pointAt(distance - 1);
+      const after = pointAt(distance + 1);
+      const tangentLength = Math.hypot(after.x - before.x, after.y - before.y) || 1;
+      const normalX = -(after.y - before.y) / tangentLength;
+      const normalY = (after.x - before.x) / tangentLength;
+      sleepers.push({
+        x1: point.x - normalX * 23,
+        y1: point.y - normalY * 23,
+        x2: point.x + normalX * 23,
+        y2: point.y + normalY * 23
+      });
+    }
+
+    setGeometry({ railA: railA.join(' '), railB: railB.join(' '), sleepers });
+    return undefined;
+  }, [pathRef, isMobile]);
+
   return (
-    <div className="timeline-viewport" tabIndex="0" aria-label="Event schedule. Scroll horizontally to explore each stop.">
+    <g className="rail-track" aria-hidden="true">
+      {geometry?.sleepers.map((sleeper, index) => (
+        <g key={index}>
+          <line className="track-sleeper-shadow" {...sleeper} />
+          <line className="track-sleeper" {...sleeper} />
+        </g>
+      ))}
+      {geometry && (
+        <>
+          <polyline className="track-rail-shadow" points={geometry.railA} />
+          <polyline className="track-rail-shadow" points={geometry.railB} />
+          <polyline className="track-rail" points={geometry.railA} />
+          <polyline className="track-rail" points={geometry.railB} />
+          <polyline className="track-rail-glint" points={geometry.railA} />
+          <polyline className="track-rail-glint" points={geometry.railB} />
+        </>
+      )}
+    </g>
+  );
+}
+
+function ScheduleTrack({ items, pathRef, trainRef, activeIndex, isMobile }) {
+  return (
+    <div className="timeline-viewport" tabIndex="0" aria-label="Event schedule. Scroll along the train route to explore each stop.">
       <div className="timeline-track">
-        <svg ref={svgRef} className="road-route" viewBox="0 0 1000 660" preserveAspectRatio="none" aria-hidden="true">
-          <path ref={pathRef} id="schedule-road-path" className="road-edge" d="M 167 180 H 833 C 960 180 960 400 833 400 H 167 C 40 400 40 620 167 620 H 833" />
-          <path className="road-surface" d="M 167 180 H 833 C 960 180 960 400 833 400 H 167 C 40 400 40 620 167 620 H 833" />
-          <path className="road-centerline" d="M 167 180 H 833 C 960 180 960 400 833 400 H 167 C 40 400 40 620 167 620 H 833" />
-          <g ref={trainRef} className="schedule-train" aria-hidden="true">
-            <g className="train-sprite">
-              <path d="M-78 -17h25v25h-25z" fill="url(#train-side)" stroke="#D4E8F5" strokeWidth="1.5" />
-              <path d="M-75 -14h18v8h-18z" fill="#D4E8F5" />
-              <path d="M-49 -20h27v28h-27z" fill="url(#train-side)" stroke="#D4E8F5" strokeWidth="1.5" />
-              <path d="M-46 -17h20v9h-20z" fill="#D4E8F5" />
-              <path d="M-25 -22h35q5 0 8 5l8 13v12h-52z" fill="url(#train-front)" stroke="#FFFFFF" strokeWidth="1.5" />
-              <path d="M-20 -18h14v10h-14zm18 0h11q3 0 5 4l4 6H-2z" fill="#D4E8F5" />
-              <path d="M10 -4h11v12H10z" fill="#FFCF70" />
-              <path d="M-81 9h107" stroke="#0A2235" strokeWidth="3" />
-              <circle cx="-69" cy="12" r="5" fill="#0A2235" stroke="#FFFFFF" strokeWidth="1.5" />
-              <circle cx="-43" cy="12" r="5" fill="#0A2235" stroke="#FFFFFF" strokeWidth="1.5" />
-              <circle cx="-15" cy="12" r="5" fill="#0A2235" stroke="#FFFFFF" strokeWidth="1.5" />
-              <circle cx="8" cy="12" r="5" fill="#0A2235" stroke="#FFFFFF" strokeWidth="1.5" />
-              <path d="M-75 -17v25m29-28v28" stroke="#FFFFFF" strokeWidth="1" opacity=".55" />
+        <svg className="rail-route" viewBox={isMobile ? '0 0 400 1498' : '0 0 1000 660'} preserveAspectRatio="none" aria-hidden="true">
+          <path
+            ref={pathRef}
+            className="rail-route-guide"
+            d={isMobile ? 'M 36 85 V 1413' : 'M 167 180 H 833 C 960 180 960 400 833 400 H 167 C 40 400 40 620 167 620 H 833'}
+          />
+          <RailTrack pathRef={pathRef} isMobile={isMobile} />
+          <g ref={trainRef} className="schedule-train" transform={isMobile ? 'translate(36 85)' : 'translate(167 180)'} aria-hidden="true">
+            <g transform="translate(29 0)">
+              <g className="train-sprite">
+              <path d="M-83 -13h22v24h-22z M-57 -16h25v27h-25z" fill="url(#train-coach)" stroke="#D4E8F5" strokeWidth="1.5" />
+              <path d="M-80 -10h7v7h-7zm12 0h7v7h-7zm20-3h8v8h-8zm13 0h8v8h-8z" fill="#BCE4F3" />
+              <path d="M-86 11h56" stroke="#EAF4FB" strokeWidth="2" />
+              <path d="M-28 -18h30q7 0 11 6l11 15v8h-52z" fill="url(#train-engine)" stroke="#FFFFFF" strokeWidth="1.8" />
+              <path d="M-23 -14h12v9h-12zm16 0h8q4 0 6 4l5 6H-7z" fill="#C9EAF7" />
+              <path d="M-27 4h53" stroke="#0A2235" strokeWidth="2" opacity=".65" />
+              <path d="M10 -18h5v-6h8v6h3v7h-16z" fill="#12334B" stroke="#D4E8F5" strokeWidth="1.5" />
+              <path d="M22 -3h6v9h-6z" fill="#FFD47A" />
+              <path d="M-85 12h114" stroke="#0A2235" strokeWidth="3" />
+              {[-72, -43, -18, 8, 22].map((x) => (
+                <g key={x}>
+                  <circle cx={x} cy="13" r="5" fill="#0A2235" stroke="#D4E8F5" strokeWidth="1.4" />
+                  <circle cx={x} cy="13" r="1.5" fill="#91A7B5" />
+                </g>
+              ))}
+              </g>
             </g>
             <defs>
-              <linearGradient id="train-side" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#52A2CF" />
+              <linearGradient id="train-coach" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#64B6DC" />
+                <stop offset="1" stopColor="#185779" />
+              </linearGradient>
+              <linearGradient id="train-engine" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#8DD5F1" />
+                <stop offset=".55" stopColor="#2878A5" />
                 <stop offset="1" stopColor="#155175" />
               </linearGradient>
-              <linearGradient id="train-front" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#7DC7EA" />
-                <stop offset="1" stopColor="#2878A5" />
-              </linearGradient>
             </defs>
-          </g>
-          <g className="game-car" filter="drop-shadow(0 4px 5px rgba(10, 34, 53, .65))">
-            <CarSprite />
-            <animateMotion className="game-car-motion" dur={`${routeDurationSeconds}s`} repeatCount="indefinite" rotate="auto">
-              <mpath href="#schedule-road-path" />
-            </animateMotion>
-          </g>
-          <g className="game-car-static" transform="translate(167 180)">
-            <CarSprite />
           </g>
         </svg>
         <ol className="schedule-track">
@@ -295,19 +371,17 @@ function ScheduleTrack({ items, refs, svgRef, pathRef, trainRef, selectedIndex, 
             const scheduleKind = getScheduleKind(item);
             const badge = scheduleKind.label ? [scheduleKind.label, scheduleKind.badge] : null;
             const isActive = activeIndex === index;
-            const isCarStop = selectedIndex === index;
             return (
               <li
-                className={`slot ${scheduleKind.className}${isActive ? ' is-now' : ''}${isCarStop ? ' is-car-stop' : ''}`}
+                className={`slot ${scheduleKind.className}${isActive ? ' is-now' : ''}`}
                 key={item.title + index}
-                ref={(element) => { refs.current[index] = element; }}
-                style={{ gridRow: row, gridColumn: column }}
+                style={isMobile ? { gridRow: index + 1, gridColumn: 1 } : { gridRow: row, gridColumn: column }}
                 aria-current={isActive ? 'step' : undefined}
                 tabIndex="0"
               >
                 <article className="stop-card">
                   <div className="stop-card-meta">
-                    <span className={`checkpoint-label${isCarStop ? ' is-car-at-stop' : ''}`}>{isCarStop ? 'CAR AT ' : ''}STOP {String(index + 1).padStart(2, '0')}</span>
+                    <span className="checkpoint-label">STOP {String(index + 1).padStart(2, '0')}</span>
                     <time className="stop-time">{formatTimeRange(item.start, item.end)}</time>
                     {isActive && <span className="badge badge-now">Now</span>}
                   </div>
@@ -325,42 +399,36 @@ function ScheduleTrack({ items, refs, svgRef, pathRef, trainRef, selectedIndex, 
   );
 }
 
-function CarSprite() {
-  return (
-    <g className="car-sprite">
-      <path d="M-29 -9h6l5-8q2-3 6-3h22q5 0 8 4l6 8h5q5 0 5 5v9h-5a7 7 0 0 0-14 0h-26a7 7 0 0 0-14 0h-4v-9q0-6 5-6z" fill="#2878A5" stroke="#EAF4FB" strokeWidth="2" />
-      <path d="M-14 -16h10v9h-16l4-7q1-2 2-2zm14 0h9q3 0 5 3l4 6H0z" fill="#EAF4FB" />
-      <path d="M-28 2h55" stroke="#0A2235" strokeWidth="2" opacity=".7" />
-      <circle cx="-17" cy="7" r="5" fill="#0A2235" stroke="#EAF4FB" strokeWidth="1.5" />
-      <circle cx="17" cy="7" r="5" fill="#0A2235" stroke="#EAF4FB" strokeWidth="1.5" />
-      <circle cx="-17" cy="7" r="1.5" fill="#FFFFFF" />
-      <circle cx="17" cy="7" r="1.5" fill="#FFFFFF" />
-    </g>
-  );
-}
-
 function PublicSite({ content }) {
   const [now, setNow] = useState(Date.now());
-  const [carStopIndex, setCarStopIndex] = useState(0);
   const [showIntro, setShowIntro] = useState(() => !(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false));
-  const stopRefs = useRef([]);
-  const routeSvgRef = useRef(null);
+  const [isMobileSchedule, setIsMobileSchedule] = useState(() => window.matchMedia?.('(max-width: 640px)').matches ?? false);
   const routePathRef = useRef(null);
   const trainRef = useRef(null);
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const startTime = content.schedule[0].start;
   const endTime = content.schedule[7].end;
   const activeIndex = content.schedule.findIndex((item) => item.end && now >= getScheduleTimestamp(content.eventDate, item.start) && now < getScheduleTimestamp(content.eventDate, item.end));
-  const selectedIndex = carStopIndex;
   const timeRange = `${formatClock(startTime)} to ${formatClock(endTime)}`;
   const locationLine = `${content.venue}, ${content.university}`;
   const dateShort = formatDate(content.eventDate);
   const dateLong = formatDate(content.eventDate, true);
+  const footerContactDetails = content.contactDetails.includes('[ADD')
+    ? 'Event contact details will be announced soon.'
+    : content.contactDetails;
   const finishIntro = useCallback(() => setShowIntro(false), []);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 640px)');
+    const updateLayout = () => setIsMobileSchedule(media.matches);
+    updateLayout();
+    media.addEventListener('change', updateLayout);
+    return () => media.removeEventListener('change', updateLayout);
   }, []);
 
   useLayoutEffect(() => {
@@ -408,79 +476,36 @@ function PublicSite({ content }) {
       });
 
       if (trainRef.current && routePathRef.current) {
-        gsap.to(trainRef.current, {
-          motionPath: {
-            path: routePathRef.current,
-            align: routePathRef.current,
-            alignOrigin: [0.5, 0.5],
-            autoRotate: true
-          },
+        const path = routePathRef.current;
+        const pathLength = path.getTotalLength();
+        const progress = { value: 0 };
+        const placeTrain = () => {
+          const distance = progress.value * pathLength;
+          const point = path.getPointAtLength(distance);
+          const before = path.getPointAtLength(Math.max(0, distance - 2));
+          const after = path.getPointAtLength(Math.min(pathLength, distance + 2));
+          const angle = Math.atan2(after.y - before.y, after.x - before.x) * (180 / Math.PI);
+          trainRef.current?.setAttribute('transform', `translate(${point.x} ${point.y}) rotate(${angle})`);
+        };
+
+        placeTrain();
+        gsap.to(progress, {
+          value: 1,
           ease: 'none',
+          onUpdate: placeTrain,
           scrollTrigger: {
-            trigger: '#schedule',
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 1
+            trigger: '#schedule .timeline-track',
+            start: 'top 35%',
+            end: 'bottom 35%',
+            scrub: 0.45,
+            invalidateOnRefresh: true
           }
         });
       }
     });
     ScrollTrigger.refresh();
     return () => context.revert();
-  }, [reducedMotion, showIntro]);
-
-  useEffect(() => {
-    if (reducedMotion) return undefined;
-    const svg = routeSvgRef.current;
-    const path = routePathRef.current;
-    if (!svg || !path) return undefined;
-
-    const pathLength = path.getTotalLength();
-    const updateCarStop = () => {
-      const screenMatrix = svg.getScreenCTM();
-      if (!screenMatrix) return;
-      const svgPoint = svg.createSVGPoint();
-      const elapsed = ((svg.getCurrentTime() % routeDurationSeconds) + routeDurationSeconds) % routeDurationSeconds;
-      const carPoint = path.getPointAtLength((elapsed / routeDurationSeconds) * pathLength);
-      let closestIndex = -1;
-      let closestDistance = Infinity;
-
-      stopRefs.current.slice(0, content.schedule.length).forEach((stop, index) => {
-        const marker = stop?.querySelector('.stop-dot');
-        if (!marker) return;
-        const markerRect = marker.getBoundingClientRect();
-        svgPoint.x = (markerRect.left + markerRect.right) / 2;
-        svgPoint.y = (markerRect.top + markerRect.bottom) / 2;
-        const markerPoint = svgPoint.matrixTransform(screenMatrix.inverse());
-        const distance = Math.hypot(carPoint.x - markerPoint.x, carPoint.y - markerPoint.y);
-        if (distance < closestDistance) {
-          closestDistance = distance;
-          closestIndex = index;
-        }
-      });
-
-      if (closestDistance <= 64 && closestIndex >= 0) {
-        setCarStopIndex((currentIndex) => currentIndex === closestIndex ? currentIndex : closestIndex);
-      }
-    };
-
-    updateCarStop();
-    const timer = window.setInterval(updateCarStop, 100);
-    return () => window.clearInterval(timer);
-  }, [content.schedule.length, reducedMotion]);
-
-  useEffect(() => {
-    if (selectedIndex < 0) return;
-    const stop = stopRefs.current[selectedIndex];
-    const lane = stop?.closest('.timeline-viewport');
-    if (!lane) return;
-
-    const laneRect = lane.getBoundingClientRect();
-    const stopRect = stop.getBoundingClientRect();
-    const center = stopRect.left - laneRect.left + lane.scrollLeft + stopRect.width / 2;
-    const left = Math.max(0, Math.min(center - lane.clientWidth / 2, lane.scrollWidth - lane.clientWidth));
-    lane.scrollTo({ left, behavior: reducedMotion ? 'auto' : 'smooth' });
-  }, [selectedIndex, reducedMotion]);
+  }, [isMobileSchedule, reducedMotion, showIntro]);
 
   useEffect(() => {
     document.title = `${content.siteName} – ${content.tagline}`;
@@ -542,7 +567,7 @@ function PublicSite({ content }) {
           <div className="container stack-lg">
             <div className="split">
               <div className="stack"><p className="eyebrow">About the event</p><h2 className="section-title">{content.aboutTitle}</h2><p className="lead">{content.aboutDescription}</p></div>
-              <div data-motion="morph"><VehicleIllustration /></div>
+              <div data-motion="morph"><EventTechIllustration /></div>
             </div>
           </div>
         </section>
@@ -570,12 +595,10 @@ function PublicSite({ content }) {
             <div className="schedule-board">
               <ScheduleTrack
                 items={content.schedule}
-                refs={stopRefs}
-                svgRef={routeSvgRef}
                 pathRef={routePathRef}
             trainRef={trainRef}
-                selectedIndex={selectedIndex}
                 activeIndex={activeIndex}
+            isMobile={isMobileSchedule}
               />
             </div>
           </div>
@@ -619,15 +642,61 @@ function PublicSite({ content }) {
 
       <footer className="site-footer">
         <div className="container footer-inner">
-          <div className="footer-top">
-            <div className="stack-sm"><p className="footer-brand">{content.siteName}</p><p className="footer-tagline">{content.tagline}</p></div>
-            <ul className="footer-links">
-              <li><a href="#about">About</a></li><li><a href="#topics">Sessions</a></li><li><a href="#schedule">Schedule</a></li>
-              <li><a href="#venue">Venue</a></li><li><a href="admin.html">Website editor</a></li><li><a href="#top">Back to top</a></li>
-            </ul>
+          <div className="footer-grid">
+            <section className="footer-column footer-brand-column" aria-label={`${content.siteName} and venue`}>
+              <a className="footer-brand-lockup" href="#top" aria-label={`${content.siteName}, back to top`}>
+                <span className="footer-brand-mark" aria-hidden="true">S</span>
+                <span className="footer-brand-copy">
+                  <strong>{content.siteName}</strong>
+                  <small>CONNECTED FUTURE</small>
+                </span>
+              </a>
+              <p className="footer-university">{content.university}</p>
+              <p className="footer-address">{locationLine}</p>
+            </section>
+
+            <nav className="footer-column" aria-label="Footer quick links">
+              <h2 className="footer-heading">Quick links</h2>
+              <ul className="footer-links">
+                <li><a href="#about">The experience</a></li>
+                <li><a href="#topics">Tracks</a></li>
+                <li><a href="#schedule">Schedule</a></li>
+                <li><a href="#venue">Venue</a></li>
+                <li><a href={safeRegistrationUrl || '#venue'} target={safeRegistrationUrl ? '_blank' : undefined} rel={safeRegistrationUrl ? 'noopener noreferrer' : undefined}>Get ticket <span aria-hidden="true">↗</span></a></li>
+              </ul>
+            </nav>
+
+            <section className="footer-column" aria-labelledby="footer-contact-title">
+              <h2 className="footer-heading" id="footer-contact-title">Contact team</h2>
+              <div className="footer-contact-card">
+                <h3>{content.university}</h3>
+                <p className="footer-contact-label">Event venue</p>
+                <p>{locationLine}</p>
+                <div className="footer-contact-divider" />
+                <p className="footer-contact-label">Questions</p>
+                <p>{footerContactDetails}</p>
+              </div>
+            </section>
+
+            <section className="footer-column footer-connect" aria-labelledby="footer-connect-title">
+              <h2 className="footer-heading" id="footer-connect-title">Stay connected</h2>
+              <p>Keep up with SYNCLINK sessions, event details, and connected-mobility ideas.</p>
+              <a className="footer-connect-link" href="#schedule">Explore the schedule <span aria-hidden="true">↗</span></a>
+              <a className="footer-connect-link" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+            </section>
           </div>
-          <div className="footer-bottom"><p>{locationLine}</p><p>{dateShort} · {timeRange}</p></div>
+          <div className="footer-bottom">
+            <p>© {new Date().getFullYear()} {content.siteName} · {content.university}</p>
+            <p>{dateShort} · {timeRange}</p>
+          </div>
         </div>
+        <svg className="footer-skyline" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <g fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M0 245H1600M48 245v-70h130v70m-106-70v-22h82v22m-66-22v-33h50v33m-37-33v-22h24v22m-24 74h50m-62 24h74M230 245v-95h190v95m-165-95v-28h140v28m-116 0v-34h92v34m-74-34v-25h56v25m-56 79h56m-70 28h84M1250 245v-116h198v116m-169-116V99h140v30m-110 0v-45h80v45m-59-45V55h38v44m-58 100h78m-98 24h118M1490 245v-80h95v80m-72-80v-36h49v36m-60 56h70"/>
+            <path d="M570 245v-43c0-38 30-68 68-68s68 30 68 68v43m-108-73h80m-64-18h48m-24-20v-30m-40 141v-34h80v34m-61-34v-22h42v22m-214 56v-60h28v-28h70v28h28v60m-105-60h110m-89-28v-23h69v23m-56-23v-30h42v30M850 245v-72h36v-28h92v28h36v72m-147-72h158m-128-28v-34h98v34m-77-34v-26h56v26m-134 103h174m-165 24h156"/>
+            <path d="M300 112q12-12 24 0 12-12 24 0m742-36q12-12 24 0 12-12 24 0m240 30q12-12 24 0 12-12 24 0M75 132q12-12 24 0 12-12 24 0"/>
+          </g>
+        </svg>
       </footer>
     </div>
   );
@@ -730,25 +799,314 @@ function validateContent(content) {
   if (!/^#[0-9a-f]{6}$/i.test(content.accentColor)) throw new Error('Choose a valid website accent color.');
 }
 
-function AdminPanel() {
+function loadAdminCredentialState() {
+  try {
+    return { credentials: getAdminCredentials(), error: '' };
+  } catch (error) {
+    console.error('Could not load local admin credentials:', error);
+    return {
+      credentials: null,
+      error: 'Saved admin credentials could not be read. Clear this site’s local storage to restart setup.'
+    };
+  }
+}
+
+function AdminAuthentication({ credentials, credentialsError, onLogin, onCreate }) {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const isFirstUse = !credentials;
+
+  useEffect(() => {
+    document.title = `Admin sign in · SYNCLINK`;
+  }, []);
+
+  async function submit(event) {
+    event.preventDefault();
+    setError('');
+    setIsSubmitting(true);
+    try {
+      if (isFirstUse) {
+        if (password !== confirmation) throw new Error('The passwords do not match.');
+        await onCreate(username, password);
+      } else {
+        await onLogin(username, password);
+      }
+    } catch (submitError) {
+      setError(submitError.message || 'Could not verify admin access.');
+      console.error('Admin authentication failed:', submitError);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="admin-body">
+      <main className="auth-shell">
+        <section className="auth-card" aria-labelledby="auth-title">
+          <a className="admin-brand auth-brand" href="index.html" aria-label="SYNCLINK home">
+            <span className="brand-mark">S</span>
+            <span>SYNCLINK<span className="brand-caption">SITE STUDIO</span></span>
+          </a>
+          <p className="eyebrow">{isFirstUse ? 'FIRST-TIME SETUP' : 'ADMIN ACCESS'}</p>
+          <h1 id="auth-title">{isFirstUse ? 'Create your admin account' : 'Sign in to the editor'}</h1>
+          <p className="auth-copy">
+            {isFirstUse
+              ? 'Set a username and password to lock this editor in the current browser.'
+              : 'Enter your local admin credentials to continue.'}
+          </p>
+          {credentialsError ? (
+            <p className="auth-error" role="alert">{credentialsError}</p>
+          ) : (
+            <form className="auth-form" onSubmit={submit}>
+              <label htmlFor="admin-username">Username</label>
+              <input
+                autoComplete="username"
+                autoFocus
+                id="admin-username"
+                maxLength={100}
+                minLength={3}
+                onChange={(event) => setUsername(event.target.value)}
+                required
+                value={username}
+              />
+              <label htmlFor="admin-password">{isFirstUse ? 'Password (12+ characters)' : 'Password'}</label>
+              <input
+                autoComplete={isFirstUse ? 'new-password' : 'current-password'}
+                id="admin-password"
+                maxLength={128}
+                minLength={isFirstUse ? 12 : undefined}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+                type="password"
+                value={password}
+              />
+              {isFirstUse && (
+                <>
+                  <label htmlFor="admin-password-confirm">Confirm password</label>
+                  <input
+                    autoComplete="new-password"
+                    id="admin-password-confirm"
+                    maxLength={128}
+                    minLength={12}
+                    onChange={(event) => setConfirmation(event.target.value)}
+                    required
+                    type="password"
+                    value={confirmation}
+                  />
+                </>
+              )}
+              {error && <p className="auth-error" role="alert">{error}</p>}
+              <button className="button button-primary auth-submit" disabled={isSubmitting} type="submit">
+                {isSubmitting ? 'Please wait…' : isFirstUse ? 'Create admin account' : 'Sign in'}
+              </button>
+            </form>
+          )}
+          <p className="auth-warning">
+            Browser-only lock, not server-side security. This browser’s local storage and website content remain accessible to someone with access to this device.
+          </p>
+          <a className="auth-home-link" href="index.html">← View public website</a>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+function ChangeAdminPasswordDialog({ username, onClose, onSave }) {
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const [error, setError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+
+  async function submit(event) {
+    event.preventDefault();
+    setError('');
+    if (newPassword !== confirmation) {
+      setError('The new passwords do not match.');
+      return;
+    }
+    if (newPassword === currentPassword) {
+      setError('Choose a different password from the current one.');
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      await onSave(currentPassword, newPassword);
+      onClose();
+    } catch (saveError) {
+      setError(saveError.message || 'Could not change the password.');
+      console.error('Could not change local admin password:', saveError);
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  return (
+    <div className="security-modal-backdrop">
+      <section className="security-modal" role="dialog" aria-modal="true" aria-labelledby="password-dialog-title">
+        <header className="security-modal-heading">
+          <div>
+            <p className="eyebrow">ADMIN ACCOUNT</p>
+            <h2 id="password-dialog-title">Change password</h2>
+            <p>Username: {username}</p>
+          </div>
+          <button className="security-close" type="button" aria-label="Close dialog" onClick={onClose}>×</button>
+        </header>
+        <form className="auth-form" onSubmit={submit}>
+          <label htmlFor="current-admin-password">Current password</label>
+          <input
+            autoComplete="current-password"
+            autoFocus
+            id="current-admin-password"
+            maxLength={128}
+            onChange={(event) => setCurrentPassword(event.target.value)}
+            required
+            type="password"
+            value={currentPassword}
+          />
+          <label htmlFor="new-admin-password">New password (12+ characters)</label>
+          <input
+            autoComplete="new-password"
+            id="new-admin-password"
+            maxLength={128}
+            minLength={12}
+            onChange={(event) => setNewPassword(event.target.value)}
+            required
+            type="password"
+            value={newPassword}
+          />
+          <label htmlFor="confirm-admin-password">Confirm new password</label>
+          <input
+            autoComplete="new-password"
+            id="confirm-admin-password"
+            maxLength={128}
+            minLength={12}
+            onChange={(event) => setConfirmation(event.target.value)}
+            required
+            type="password"
+            value={confirmation}
+          />
+          {error && <p className="auth-error" role="alert">{error}</p>}
+          <div className="security-modal-actions">
+            <button className="button button-quiet" onClick={onClose} type="button">Cancel</button>
+            <button className="button button-primary" disabled={isSaving} type="submit">
+              {isSaving ? 'Updating…' : 'Update password'}
+            </button>
+          </div>
+        </form>
+        <p className="auth-warning">This updates the password stored in this browser only. It does not add server-side access control.</p>
+      </section>
+    </div>
+  );
+}
+
+function AdminPortal() {
+  const [initialState] = useState(loadAdminCredentialState);
+  const [credentials, setCredentials] = useState(initialState.credentials);
+  const [credentialsError] = useState(initialState.error);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [showPasswordDialog, setShowPasswordDialog] = useState(false);
+
+  async function login(username, password) {
+    if (!await verifyAdminCredentials(username, password)) {
+      throw new Error('Username or password is incorrect.');
+    }
+    setIsAuthenticated(true);
+  }
+
+  async function createAccount(username, password) {
+    const savedCredentials = await saveAdminCredentials(username, password);
+    setCredentials(savedCredentials);
+    setIsAuthenticated(true);
+  }
+
+  async function changePassword(currentPassword, newPassword) {
+    if (!credentials || !await verifyAdminCredentials(credentials.username, currentPassword)) {
+      throw new Error('Current password is incorrect.');
+    }
+    const updatedCredentials = await saveAdminCredentials(credentials.username, newPassword);
+    setCredentials(updatedCredentials);
+  }
+
+  if (!isAuthenticated || credentialsError) {
+    return (
+      <AdminAuthentication
+        credentials={credentials}
+        credentialsError={credentialsError}
+        onCreate={createAccount}
+        onLogin={login}
+      />
+    );
+  }
+
+  return (
+    <>
+      <AdminPanel
+        onChangePassword={() => setShowPasswordDialog(true)}
+        onLock={() => setIsAuthenticated(false)}
+      />
+      {showPasswordDialog && (
+        <ChangeAdminPasswordDialog
+          username={credentials.username}
+          onClose={() => setShowPasswordDialog(false)}
+          onSave={changePassword}
+        />
+      )}
+    </>
+  );
+}
+
+function AdminPanel({ onChangePassword, onLock }) {
   const [initialLoad] = useState(loadContent);
   const [content, setContent] = useState(initialLoad.content);
   const [status, setStatus] = useState('');
   const [isError, setIsError] = useState(false);
   const [storageError, setStorageError] = useState(initialLoad.error);
+  const [activeSection, setActiveSection] = useState('overview');
+  const savedContentRef = useRef(JSON.stringify(initialLoad.content));
+  const hasUnsavedChanges = JSON.stringify(content) !== savedContentRef.current;
 
   useEffect(() => { document.title = `Website editor · ${content.siteName}`; }, [content.siteName]);
 
+  useEffect(() => {
+    const sectionIds = ['overview', ...CONTENT_GROUPS.map((group) => group.id)];
+    const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
+    if (!('IntersectionObserver' in window)) return undefined;
+
+    const observer = new IntersectionObserver((entries) => {
+      const visibleSections = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visibleSections[0]) setActiveSection(visibleSections[0].target.id);
+    }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    function warnBeforeLeaving(event) {
+      if (!hasUnsavedChanges) return;
+      event.preventDefault();
+      event.returnValue = '';
+    }
+    window.addEventListener('beforeunload', warnBeforeLeaving);
+    return () => window.removeEventListener('beforeunload', warnBeforeLeaving);
+  }, [hasUnsavedChanges]);
+
   function updateField(path, value) {
-    const parts = path.split('.');
+    const [collection, index, key] = path.split('.');
+    setStatus('');
     setContent((current) => {
-      const updated = JSON.parse(JSON.stringify(current));
-      if (parts.length === 1) {
-        updated[parts[0]] = value;
-      } else {
-        updated[parts[0]][Number(parts[1])][parts[2]] = value;
-      }
-      return updated;
+      if (!key) return { ...current, [collection]: value };
+      const items = [...current[collection]];
+      const itemIndex = Number(index);
+      items[itemIndex] = { ...items[itemIndex], [key]: value };
+      return { ...current, [collection]: items };
     });
   }
 
@@ -760,7 +1118,9 @@ function AdminPanel() {
   function save() {
     try {
       validateContent(content);
-      saveContent(content);
+      const savedContent = saveContent(content);
+      savedContentRef.current = JSON.stringify(savedContent);
+      setContent(savedContent);
       setStorageError('');
       showStatus('Changes saved. Open the public website in this browser to see them.');
     } catch (error) {
@@ -772,7 +1132,9 @@ function AdminPanel() {
   function reset() {
     if (!window.confirm('Reset all website content to its original settings?')) return;
     try {
-      setContent(resetContent());
+      const defaultContent = resetContent();
+      savedContentRef.current = JSON.stringify(defaultContent);
+      setContent(defaultContent);
       setStorageError('');
       showStatus('Website content has been reset to the original settings.');
     } catch (error) {
@@ -788,34 +1150,47 @@ function AdminPanel() {
           <a className="admin-brand" href="index.html" aria-label="SYNCLINK website editor"><span className="brand-mark">S</span><span>SYNCLINK<span className="brand-caption">SITE STUDIO</span></span></a>
           <p className="side-label">WORKSPACE</p>
           <nav className="side-nav" aria-label="Editor sections">
-            <a className="side-link is-active" href="#overview"><span className="nav-icon">◫</span> Overview</a>
-            <a className="side-link" href="#event-fields"><span className="nav-icon">◷</span> Event details</a>
-            <a className="side-link" href="#about-fields"><span className="nav-icon">▤</span> About</a>
-            <a className="side-link" href="#topic-fields"><span className="nav-icon">◇</span> Sessions</a>
-            <a className="side-link" href="#schedule-fields"><span className="nav-icon">≋</span> Schedule</a>
-            <a className="side-link" href="#venue-fields"><span className="nav-icon">↗</span> Venue &amp; links</a>
+            <a className={`side-link${activeSection === 'overview' ? ' is-active' : ''}`} aria-current={activeSection === 'overview' ? 'location' : undefined} href="#overview"><span className="nav-icon">◫</span> Overview</a>
+            <a className={`side-link${activeSection === 'event-fields' ? ' is-active' : ''}`} aria-current={activeSection === 'event-fields' ? 'location' : undefined} href="#event-fields"><span className="nav-icon">◷</span> Event details</a>
+            <a className={`side-link${activeSection === 'about-fields' ? ' is-active' : ''}`} aria-current={activeSection === 'about-fields' ? 'location' : undefined} href="#about-fields"><span className="nav-icon">▤</span> About</a>
+            <a className={`side-link${activeSection === 'topic-fields' ? ' is-active' : ''}`} aria-current={activeSection === 'topic-fields' ? 'location' : undefined} href="#topic-fields"><span className="nav-icon">◇</span> Sessions</a>
+            <a className={`side-link${activeSection === 'schedule-fields' ? ' is-active' : ''}`} aria-current={activeSection === 'schedule-fields' ? 'location' : undefined} href="#schedule-fields"><span className="nav-icon">≋</span> Schedule</a>
+            <a className={`side-link${activeSection === 'venue-fields' ? ' is-active' : ''}`} aria-current={activeSection === 'venue-fields' ? 'location' : undefined} href="#venue-fields"><span className="nav-icon">↗</span> Venue &amp; links</a>
           </nav>
           <div className="sidebar-bottom">
-            <div className="storage-indicator"><span className="status-dot" />Browser storage</div>
-            <p>Changes are saved on this device and browser.</p>
+            <div className={`storage-indicator${hasUnsavedChanges ? ' has-unsaved-changes' : ''}`}><span className="status-dot" />{hasUnsavedChanges ? 'Unsaved changes' : 'All changes saved'}</div>
+            <p>Content is stored on this device and browser.</p>
             <a className="back-link" href="index.html">← View live website</a>
           </div>
         </aside>
         <main className="admin-main">
-          <header className="topbar"><div className="breadcrumbs">Workspace <span>/</span> Website editor</div><a className="topbar-link" href="index.html" target="_blank" rel="noopener noreferrer">Open website <span>↗</span></a></header>
+          <header className="topbar">
+            <div className="breadcrumbs">Workspace <span>/</span> Website editor</div>
+            <div className="topbar-actions">
+              <span className={`save-state${hasUnsavedChanges ? ' is-dirty' : ''}`} role="status" aria-live="polite">
+                <span className="status-dot" />{hasUnsavedChanges ? 'Unsaved changes' : 'All changes saved'}
+              </span>
+              <button className="button button-primary topbar-save" onClick={save} type="button" disabled={!hasUnsavedChanges}><span>↥</span> Save changes</button>
+              <a className="topbar-link" href="index.html" target="_blank" rel="noopener noreferrer">Open website <span>↗</span></a>
+            </div>
+          </header>
           <div className="page-content">
             <section className="welcome" id="overview">
               <div><p className="eyebrow">YOUR EVENT, YOUR WAY</p><h1>Website editor<span className="title-period">.</span></h1><p className="welcome-copy">Update your event website. Your saved content appears on the public page in this browser.</p></div>
-              <div className="welcome-actions"><button className="button button-quiet" onClick={reset} type="button">Reset changes</button><button className="button button-primary" onClick={save} type="button"><span>↥</span> Save changes</button></div>
+              <div className="welcome-actions">
+                <button className="button button-quiet" onClick={reset} type="button">Reset changes</button>
+                <button className="button button-quiet" onClick={onChangePassword} type="button">Change password</button>
+                <button className="button button-quiet" onClick={onLock} type="button">Lock editor</button>
+              </div>
             </section>
             {(status || storageError) && <p className={`notice is-visible${isError || storageError ? ' is-error' : ''}`} role="status" aria-live="polite">{storageError ? `Saved content could not be loaded: ${storageError}` : status}</p>}
             <section className="summary-grid" aria-label="Website overview">
               <article className="summary-card"><div className="summary-top"><span>WEBSITE STATUS</span><span className="summary-icon icon-green">↗</span></div><p className="summary-value"><span className="status-dot" /> Ready to edit</p><p className="summary-note">Edits are stored locally</p></article>
               <article className="summary-card"><div className="summary-top"><span>EVENT DATE</span><span className="summary-icon icon-gold">◷</span></div><p className="summary-value">{/^\d{4}-\d{2}-\d{2}$/.test(content.eventDate) ? formatDate(content.eventDate, false).replace(/^[A-Za-z]+,\s*/, '') : 'Choose a date'}</p><p className="summary-note">Event schedule</p></article>
-              <article className="summary-card"><div className="summary-top"><span>SESSIONS</span><span className="summary-icon icon-blue">◇</span></div><p className="summary-value">04 <span className="summary-inline">featured</span></p><p className="summary-note">Edit titles and descriptions</p></article>
+              <article className="summary-card"><div className="summary-top"><span>SESSIONS</span><span className="summary-icon icon-blue">◇</span></div><p className="summary-value">{String(content.topics.length).padStart(2, '0')} <span className="summary-inline">featured</span></p><p className="summary-note">Edit titles and descriptions</p></article>
             </section>
             {CONTENT_GROUPS.map((group) => <AdminGroup key={group.id} group={group} content={content} onChange={updateField} />)}
-            <footer className="page-footer"><span>SYNCLINK SITE STUDIO</span><span>Changes are only visible in this browser</span></footer>
+            <footer className="page-footer"><span>SYNCLINK SITE STUDIO</span><span>Browser-only lock; not server-side security. Changes stay in this browser.</span></footer>
           </div>
         </main>
       </div>
@@ -824,7 +1199,7 @@ function AdminPanel() {
 }
 
 export default function App({ page }) {
-  if (page === 'admin') return <AdminPanel />;
+  if (page === 'admin') return <AdminPortal />;
   return <HomePage />;
 }
 
