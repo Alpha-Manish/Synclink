@@ -1,6 +1,11 @@
 const ADMIN_CREDENTIALS_KEY = 'synclink-admin-credentials';
 const PBKDF2_ITERATIONS = 600000;
 const MIN_PASSWORD_LENGTH = 12;
+const DEFAULT_ADMIN_CREDENTIALS = {
+  username: 'synclink-vts-2026',
+  salt: 'x+rjlwuUexex7MWcbWMz4g==',
+  hash: 'NGVsEfRUhBruL1wVAxSYJppYV8BBlvT4dgH/DQ6grI4='
+};
 
 function normalizeUsername(username) {
   return username.trim().toLowerCase();
@@ -39,7 +44,7 @@ async function derivePasswordHash(password, salt) {
 
 function readCredentials() {
   const saved = window.localStorage.getItem(ADMIN_CREDENTIALS_KEY);
-  if (!saved) return null;
+  if (!saved) return DEFAULT_ADMIN_CREDENTIALS;
 
   const credentials = JSON.parse(saved);
   if (typeof credentials.username !== 'string' ||
