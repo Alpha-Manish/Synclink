@@ -34,9 +34,19 @@ export const DEFAULT_CONTENT = {
   venueTitle: 'Join us on 15 December',
   ctaTitle: 'Free to attend',
   ctaDescription: 'Certificates are handed out at the valedictory session at 4:30 PM.',
-  registrationUrl: '',
+  registrationUrl: 'https://forms.gle/egs16NVZBbAdvLpP6',
   contactDetails: 'Questions: [ADD CONTACT EMAIL OR PHONE]',
-  accentColor: '#2878A5'
+  rishiName: 'Rishi Amrutiya',
+  rishiPhone: '+91 63524 74784',
+  princeName: 'Prince Sabalpara',
+  princePhone: '+91 87801 97250',
+  linkedinUrl: 'https://www.linkedin.com/company/ieee-silveroakuni/',
+  instagramUrl: 'https://www.instagram.com/ieee_silveroakuni?evlk=MTQ1dmd0ZHd3YjA2bg==',
+  xUrl: 'https://x.com/IEEE_SilverOak',
+  venueUrl: 'https://www.google.com/maps/search/?api=1&query=Silver+Oak+University+Ahmedabad+Gujarat',
+  badgeAccess: 'closed',
+  badgeUrl: '',
+  accentColor: '#F39A1E'
 };
 
 export const CONTENT_GROUPS = [
@@ -96,15 +106,32 @@ export const CONTENT_GROUPS = [
     ]
   },
   {
+    id: 'badge-fields',
+    title: 'Digital badges',
+    description: 'Keep badge access closed until the website goes live, then provide the badge link and open access.',
+    fields: [
+      { key: 'badgeAccess', label: 'Badge access', type: 'select', options: [{ value: 'closed', label: 'Closed' }, { value: 'open', label: 'Open' }] },
+      { key: 'badgeUrl', label: 'Badge access URL', type: 'url', maxLength: 300 }
+    ]
+  },
+  {
     id: 'venue-fields',
     title: 'Venue and registration',
     description: 'Update the location, registration link, and contact details.',
     fields: [
       { key: 'venueTitle', label: 'Venue section heading', type: 'text', maxLength: 100 },
+      { key: 'venueUrl', label: 'Venue Google Maps URL', type: 'url', maxLength: 300 },
       { key: 'ctaTitle', label: 'Registration callout', type: 'text', maxLength: 80 },
       { key: 'ctaDescription', label: 'Registration information', type: 'textarea', maxLength: 300 },
       { key: 'registrationUrl', label: 'Registration URL', type: 'url', maxLength: 300 },
       { key: 'contactDetails', label: 'Contact information', type: 'text', maxLength: 160 },
+      { key: 'rishiName', label: 'Rishi Amrutiya name', type: 'text', maxLength: 80 },
+      { key: 'rishiPhone', label: 'Rishi Amrutiya phone', type: 'text', maxLength: 30 },
+      { key: 'princeName', label: 'Prince Sabalpara name', type: 'text', maxLength: 80 },
+      { key: 'princePhone', label: 'Prince Sabalpara phone', type: 'text', maxLength: 30 },
+      { key: 'linkedinUrl', label: 'LinkedIn URL', type: 'url', maxLength: 300 },
+      { key: 'instagramUrl', label: 'Instagram URL', type: 'url', maxLength: 300 },
+      { key: 'xUrl', label: 'X URL', type: 'url', maxLength: 300 },
       { key: 'accentColor', label: 'Website accent color', type: 'color' }
     ]
   }

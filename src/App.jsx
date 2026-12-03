@@ -155,6 +155,9 @@ function TopicMotif({ topic, index }) {
 }
 
 function CountdownCard({ content, now }) {
+  const cardRef = useRef(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenError, setFullscreenError] = useState('');
   const start = getScheduleTimestamp(content.eventDate, content.schedule[0].start);
   const end = getScheduleTimestamp(content.eventDate, content.schedule[7].end);
   const difference = Math.max(0, start - now);
@@ -168,19 +171,80 @@ function CountdownCard({ content, now }) {
   ];
   const labels = ['Days', 'Hours', 'Minutes', 'Seconds'];
 
+  useEffect(() => {
+    function syncFullscreenState() {
+      setIsFullscreen(document.fullscreenElement === cardRef.current);
+    }
+    document.addEventListener('fullscreenchange', syncFullscreenState);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreenState);
+  }, []);
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement === cardRef.current) {
+        await document.exitFullscreen();
+      } else {
+        if (!cardRef.current?.requestFullscreen) {
+          throw new Error('Fullscreen is not supported by this browser.');
+        }
+        await cardRef.current.requestFullscreen();
+      }
+      setFullscreenError('');
+    } catch (error) {
+      console.error('Could not toggle countdown fullscreen:', error);
+      setFullscreenError('Fullscreen is unavailable. Try your browser controls instead.');
+    }
+  }
+
   return (
-    <div className="countdown-card">
-      <p className="eyebrow eyebrow-light">Countdown</p>
-      <p className="countdown-heading" id="cd-heading">{heading}</p>
+    <div className="countdown-card" ref={cardRef}>
+      <div className="countdown-header">
+        <div>
+          <h2 className="countdown-event">{content.siteName}</h2>
+          <p className="countdown-note">
+            {content.venue}
+            <span className="countdown-fs-only"> · {content.university}</span>
+            {' · '}
+            {formatDate(content.eventDate)}
+          </p>
+        </div>
+        <p className="countdown-status countdown-fs-only" id="cd-heading">{heading}</p>
+      </div>
       <div className="countdown" role="timer" aria-label="Time until the event starts">
         {values.map((value, index) => (
           <div className="cd-unit" key={labels[index]}>
-            <span className="cd-value">{String(value).padStart(2, '0')}</span>
+            <span className="cd-value" aria-hidden="true">
+              {String(value).padStart(2, '0').split('').map((digit, digitIndex) => (
+                <span className="cd-digit-window" key={`${labels[index]}-${digitIndex}-${digit}`}>
+                  <span className="cd-digit">{digit}</span>
+                </span>
+              ))}
+            </span>
+            <span className="sr-only">{value}</span>
             <span className="cd-label">{labels[index]}</span>
           </div>
         ))}
       </div>
-      <p className="countdown-note">{formatDate(content.eventDate, true)}, {formatClock(content.schedule[0].start)} IST</p>
+      <div className="countdown-footer">
+        {fullscreenError && <p className="countdown-error" role="status">{fullscreenError}</p>}
+        <a
+          className="countdown-venue-link"
+          href="#venue"
+          onClick={() => {
+            if (isFullscreen && document.fullscreenElement) {
+              document.exitFullscreen().catch(() => {});
+            }
+          }}
+        >
+          Meet us at Silver Oak <span aria-hidden="true">↗</span>
+        </a>
+        <button className="countdown-fullscreen" type="button" onClick={toggleFullscreen} aria-pressed={isFullscreen}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 3H3v5h2V5h3V3Zm8 0v2h3v3h2V3h-5ZM5 16H3v5h5v-2H5v-3Zm14 0v3h-3v2h5v-5h-2Z" />
+          </svg>
+          {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+        </button>
+      </div>
     </div>
   );
 }
@@ -229,7 +293,6 @@ function VehicleIntro({ onFinish }) {
 
   return (
     <div className="vehicle-intro" ref={introRef}>
-      <div className="intro-brand">SYNCLINK<span> / CONNECTED FUTURE</span></div>
       <p className="intro-status">IGNITION SEQUENCE <b>READY</b></p>
       <div className="intro-road"><span /></div>
       <div className="intro-scene">
@@ -401,8 +464,13 @@ function ScheduleTrack({ items, pathRef, trainRef, activeIndex, isMobile }) {
 
 function PublicSite({ content }) {
   const [now, setNow] = useState(Date.now());
-  const [showIntro, setShowIntro] = useState(() => !(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false));
+  const [showIntro, setShowIntro] = useState(() => {
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const isSmallScreen = window.matchMedia?.('(max-width: 640px)').matches ?? false;
+    return !prefersReducedMotion && !isSmallScreen;
+  });
   const [isMobileSchedule, setIsMobileSchedule] = useState(() => window.matchMedia?.('(max-width: 640px)').matches ?? false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const routePathRef = useRef(null);
   const trainRef = useRef(null);
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -520,6 +588,15 @@ function PublicSite({ content }) {
       return '';
     }
   }, [content.registrationUrl]);
+  const safeBadgeUrl = useMemo(() => {
+    if (!content.badgeUrl) return '';
+    try {
+      const url = new URL(content.badgeUrl);
+      return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
+    } catch (error) {
+      return '';
+    }
+  }, [content.badgeUrl]);
 
   return (
     <div className="public-site" style={{ '--amber': content.accentColor }}>
@@ -528,12 +605,39 @@ function PublicSite({ content }) {
       <header className="site-header">
         <div className="container">
           <nav className="nav" aria-label="Main">
-            <a className="brand" href="#top">{content.siteName}</a>
-            <ul className="nav-links">
-              <li><a href="#about">About</a></li><li><a href="#topics">Sessions</a></li>
-              <li><a href="#schedule">Schedule</a></li><li><a href="#venue">Venue</a></li>
-              <li><a className="nav-pill" href={safeRegistrationUrl || '#venue'} target={safeRegistrationUrl ? '_blank' : undefined} rel={safeRegistrationUrl ? 'noopener noreferrer' : undefined}>Register</a></li>
-            </ul>
+            <a className="brand" href="#top" aria-label={`${content.siteName} home`}>
+              <img src="/assets/images/ieee-silver-oak-logo.png" alt="Silver Oak University and IEEE VTS Student Branch Chapter" />
+            </a>
+            <div className="nav-right">
+              <ul className={`nav-links${isMobileMenuOpen ? ' is-open' : ''}`} id="primary-navigation">
+                <li><a href="#about" onClick={() => setIsMobileMenuOpen(false)}>About</a></li>
+                <li><a href="#topics" onClick={() => setIsMobileMenuOpen(false)}>Sessions</a></li>
+                <li><a href="#schedule" onClick={() => setIsMobileMenuOpen(false)}>Schedule</a></li>
+                <li><a href="#venue" onClick={() => setIsMobileMenuOpen(false)}>Venue</a></li>
+                <li><a href="#badges" onClick={() => setIsMobileMenuOpen(false)}>Badges</a></li>
+              </ul>
+              <div className="nav-controls">
+                <a
+                  className="nav-pill nav-register"
+                  href={safeRegistrationUrl || '#venue'}
+                  target={safeRegistrationUrl ? '_blank' : undefined}
+                  rel={safeRegistrationUrl ? 'noopener noreferrer' : undefined}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >Register</a>
+                <button
+                  className="nav-toggle"
+                  type="button"
+                  aria-expanded={isMobileMenuOpen}
+                  aria-controls="primary-navigation"
+                  aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                  onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
+                >
+                  <span />
+                  <span />
+                  <span />
+                </button>
+              </div>
+            </div>
           </nav>
         </div>
       </header>
@@ -549,17 +653,13 @@ function PublicSite({ content }) {
                 <ul className="chips"><li>{dateShort}</li><li>{content.venue}</li><li>{content.university}</li></ul>
                 <div className="button-row"><a className="btn btn-primary" href="#topics">Explore the sessions</a><a className="btn btn-outline" href="#schedule">View schedule</a></div>
               </div>
-              <div className="countdown-reveal" data-motion="fade"><CountdownCard content={content} now={now} /></div>
             </div>
           </div>
         </section>
 
-        <section className="glance" aria-label="Event at a glance">
-          <div className="container glance-grid">
-            <div><p className="glance-label">Date</p><p className="glance-value">{dateShort}</p></div>
-            <div><p className="glance-label">Time</p><p className="glance-value">{timeRange}</p></div>
-            <div><p className="glance-label">Venue</p><p className="glance-value">{content.venue}</p></div>
-            <div><p className="glance-label">Entry</p><p className="glance-value">{content.entry}</p></div>
+        <section className="countdown-section" aria-label="Countdown to the event">
+          <div className="container">
+            <CountdownCard content={content} now={now} />
           </div>
         </section>
 
@@ -590,7 +690,6 @@ function PublicSite({ content }) {
           <div className="container stack-lg">
             <div className="schedule-heading" data-motion="fade">
               <div className="stack"><p className="eyebrow">The itinerary</p><h2 className="section-title">{content.scheduleTitle}</h2></div>
-              <p className="lead">{dateShort} · {content.venue}<br />{content.scheduleDescription}</p>
             </div>
             <div className="schedule-board">
               <ScheduleTrack
@@ -600,6 +699,39 @@ function PublicSite({ content }) {
                 activeIndex={activeIndex}
             isMobile={isMobileSchedule}
               />
+            </div>
+          </div>
+        </section>
+
+        <section className="section badge-section" id="badges" aria-labelledby="badges-title">
+          <div className="container badge-layout">
+            <div className="badge-copy" data-motion="fade">
+              <p className="eyebrow eyebrow-light">Digital recognition</p>
+              <h2 className="section-title section-title-light" id="badges-title">Event badges</h2>
+              <p className="lead lead-light">
+                {content.badgeAccess === 'open'
+                  ? safeBadgeUrl
+                    ? 'Badge access is now open. Follow the link to view your event badge.'
+                    : 'Badge access is being prepared. Please check back soon.'
+                  : 'Badge access is currently closed. Check back when SYNCLINK goes live for updates.'}
+              </p>
+              {content.badgeAccess === 'open' && safeBadgeUrl ? (
+                <a className="badge-action" href={safeBadgeUrl} target="_blank" rel="noopener noreferrer">
+                  Open badge access <span aria-hidden="true">↗</span>
+                </a>
+              ) : (
+                <span className="badge-status" role="status">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2ZM10 7a2 2 0 1 1 4 0v2h-4V7Zm2 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z" /></svg>
+                  {content.badgeAccess === 'open' ? 'Coming soon' : 'Closed for now'}
+                </span>
+              )}
+            </div>
+            <div className="badge-preview" aria-hidden="true" data-motion="morph">
+              <span className="badge-preview-mark">S</span>
+              <span className="badge-preview-label">SYNCLINK · 2026</span>
+              <strong>Digital<br />event badge</strong>
+              <span className="badge-preview-line" />
+              <span className="badge-preview-state">{content.badgeAccess === 'open' ? 'ACCESS OPEN' : 'ACCESS LOCKED'}</span>
             </div>
           </div>
         </section>
@@ -623,18 +755,51 @@ function PublicSite({ content }) {
         </section>
 
         <section className="section" id="venue">
-          <div className="container stack-lg">
-            <div className="stack section-head" data-motion="fade"><p className="eyebrow">Venue and details</p><h2 className="section-title">{content.venueTitle}</h2></div>
-            <dl className="details" data-motion="cards">
-              <div><dt>Date</dt><dd>{dateLong}</dd></div><div><dt>Time</dt><dd>{timeRange}</dd></div>
-              <div><dt>Venue</dt><dd>{locationLine}</dd></div><div><dt>Fee</dt><dd>{content.entry}</dd></div>
-            </dl>
-            <div className="cta-panel" data-motion="morph">
-              <div className="stack"><p className="cta-title">{content.ctaTitle}</p><p className="cta-text">{content.ctaDescription}</p></div>
-              <div className="placeholders">
-                {safeRegistrationUrl ? <a className="placeholder placeholder-amber" href={safeRegistrationUrl} target="_blank" rel="noopener noreferrer">Open registration form</a> : <p className="placeholder placeholder-amber">Registration form: [ADD REGISTRATION LINK]</p>}
-                <p className="placeholder placeholder-sky">{content.contactDetails}</p>
+          <div className="container venue-layout">
+            <div className="venue-copy" data-motion="fade">
+              <p className="eyebrow venue-eyebrow"><span aria-hidden="true"></span>The venue</p>
+              <h2 className="venue-title">
+                {content.venueTitle.split('Silver Oak').map((part, index, parts) => (
+                  <React.Fragment key={index}>
+                    {part}
+                    {index < parts.length - 1 && <em>Silver Oak.</em>}
+                  </React.Fragment>
+                ))}
+              </h2>
+              <div className="venue-details">
+                <div className="venue-detail venue-location">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z" /></svg>
+                  <div>
+                    <strong>{content.venue}</strong>
+                    <p>5th floor, EB-Block</p>
+                    <p>{content.university}, Ahmedabad, Gujarat</p>
+                  </div>
+                </div>
+                <div className="venue-detail venue-date">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v3h6V2h2v3h3v17H4V5h3V2Zm11 8H6v10h12V10Z" /></svg>
+                  <strong>{dateLong} · {formatClock(content.schedule[0].start)} IST</strong>
+                </div>
               </div>
+              <div className="venue-actions">
+                <a className="venue-directions" href={content.venueUrl} target="_blank" rel="noopener noreferrer">
+                  Get directions <span aria-hidden="true">↗</span>
+                </a>
+                <a
+                  className="venue-calendar"
+                  href={`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(content.siteName)}&dates=${content.eventDate.replaceAll('-', '')}/${content.eventDate.replaceAll('-', '')}&details=${encodeURIComponent(content.ctaDescription)}&location=${encodeURIComponent(locationLine)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Save the date
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v3h6V2h2v3h3v17H4V5h3V2Zm11 8H6v10h12V10Zm-8 2v2H8v2h2v2h2v-2h2v-2h-2v-2h-2Z" /></svg>
+                </a>
+              </div>
+            </div>
+            <div className="venue-photo" data-motion="morph">
+              <img
+                src="/assets/images/silver-oak-university.png"
+                alt="Silver Oak University campus"
+              />
             </div>
           </div>
         </section>
@@ -645,14 +810,9 @@ function PublicSite({ content }) {
           <div className="footer-grid">
             <section className="footer-column footer-brand-column" aria-label={`${content.siteName} and venue`}>
               <a className="footer-brand-lockup" href="#top" aria-label={`${content.siteName}, back to top`}>
-                <span className="footer-brand-mark" aria-hidden="true">S</span>
-                <span className="footer-brand-copy">
-                  <strong>{content.siteName}</strong>
-                  <small>CONNECTED FUTURE</small>
-                </span>
+                <img src="/assets/images/ieee-silver-oak-logo.png" alt="Silver Oak University and IEEE VTS Student Branch Chapter" />
               </a>
-              <p className="footer-university">{content.university}</p>
-              <p className="footer-address">{locationLine}</p>
+              <p className="footer-address">352/353, Silver Oak University, 370/371, near Bhavik Publication, Gota, Ahmedabad, Gujarat 382481</p>
             </section>
 
             <nav className="footer-column" aria-label="Footer quick links">
@@ -669,20 +829,50 @@ function PublicSite({ content }) {
             <section className="footer-column" aria-labelledby="footer-contact-title">
               <h2 className="footer-heading" id="footer-contact-title">Contact team</h2>
               <div className="footer-contact-card">
-                <h3>{content.university}</h3>
-                <p className="footer-contact-label">Event venue</p>
-                <p>{locationLine}</p>
+                <div className="footer-contact-person">
+                  <h3>{content.rishiName}</h3>
+                  <a href={`tel:${content.rishiPhone.replace(/\s/g, '')}`}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6.6 2.8 9 8l-2 2.1c1.3 2.8 3.5 5 6.3 6.3l2.1-2 5.2 2.4v3.3c0 1.1-.9 2-2 2C10.2 21.7 2.3 13.8 1 5.4c-.2-1.1.7-2 1.8-2h3.8Z" />
+                    </svg>
+                    <span>{content.rishiPhone}</span>
+                  </a>
+                </div>
                 <div className="footer-contact-divider" />
-                <p className="footer-contact-label">Questions</p>
-                <p>{footerContactDetails}</p>
+                <div className="footer-contact-person">
+                  <h3>{content.princeName}</h3>
+                  <a href={`tel:${content.princePhone.replace(/\s/g, '')}`}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6.6 2.8 9 8l-2 2.1c1.3 2.8 3.5 5 6.3 6.3l2.1-2 5.2 2.4v3.3c0 1.1-.9 2-2 2C10.2 21.7 2.3 13.8 1 5.4c-.2-1.1.7-2 1.8-2h3.8Z" />
+                    </svg>
+                    <span>{content.princePhone}</span>
+                  </a>
+                </div>
               </div>
             </section>
 
             <section className="footer-column footer-connect" aria-labelledby="footer-connect-title">
-              <h2 className="footer-heading" id="footer-connect-title">Stay connected</h2>
-              <p>Keep up with SYNCLINK sessions, event details, and connected-mobility ideas.</p>
-              <a className="footer-connect-link" href="#schedule">Explore the schedule <span aria-hidden="true">↗</span></a>
-              <a className="footer-connect-link" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+              <h2 className="footer-heading" id="footer-connect-title">Follow Us</h2>
+              <div className="footer-social-links" aria-label="IEEE Silver Oak University social media">
+                <a href={content.linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5.2 7.8H1.8V21h3.4V7.8ZM3.5 2A2 2 0 1 0 3.5 6a2 2 0 0 0 0-4ZM21.5 13.3c0-4-2.1-5.8-5-5.8a4.3 4.3 0 0 0-3.9 2.1V7.8H9.2V21h3.4v-6.5c0-1.7.3-3.4 2.5-3.4 2.1 0 2.2 2 2.2 3.5V21h3.4l.8-7.7Z" />
+                  </svg>
+                </a>
+                <a href={content.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2" />
+                    <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" />
+                    <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" />
+                  </svg>
+                </a>
+                <a href={content.xUrl} target="_blank" rel="noopener noreferrer" aria-label="X">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M18.8 2H22l-7 8 8.2 12h-6.4l-5-6.6L5.9 22H2.7l7.5-8.6L2.3 2h6.6l4.5 6 5.4-6Zm-1.1 17.9h1.8L7.1 4H5.2l12.5 15.9Z" />
+                  </svg>
+                </a>
+              </div>
+              <p>Stay connected with us on social media for the latest updates, events and cloud computing insights!</p>
             </section>
           </div>
           <div className="footer-bottom">
@@ -704,20 +894,38 @@ function PublicSite({ content }) {
 
 function AdminField({ field, value, path, onChange }) {
   const id = `field-${path.replace(/\./g, '-')}`;
-  const Control = field.type === 'textarea' ? 'textarea' : 'input';
   return (
     <div className={`field${field.type === 'textarea' ? ' field-full' : ''}`}>
       <label htmlFor={id}>{field.label}</label>
-      <Control
-        id={id}
-        type={field.type === 'textarea' ? undefined : field.type}
-        maxLength={field.maxLength}
-        value={value}
-        onChange={(event) => onChange(path, event.target.value)}
-        placeholder={field.type === 'url' ? 'https://example.com/register' : undefined}
-        aria-label={field.type === 'color' ? field.label : undefined}
-      />
+      {field.type === 'select' ? (
+        <select id={id} value={value} onChange={(event) => onChange(path, event.target.value)}>
+          {field.options.map((option) => (
+          <option key={option.value} value={option.value}>{option.label}</option>
+          ))}
+        </select>
+      ) : (
+        field.type === 'textarea' ? (
+          <textarea
+            id={id}
+            maxLength={field.maxLength}
+            value={value}
+            onChange={(event) => onChange(path, event.target.value)}
+            placeholder={field.type === 'url' ? 'https://example.com/register' : undefined}
+          />
+        ) : (
+          <input
+            id={id}
+            type={field.type}
+            maxLength={field.maxLength}
+            value={value}
+            onChange={(event) => onChange(path, event.target.value)}
+            placeholder={field.type === 'url' ? 'https://example.com/register' : undefined}
+            aria-label={field.type === 'color' ? field.label : undefined}
+          />
+        )
+      )}
       {field.key === 'registrationUrl' && <span className="field-hint">Use a complete http:// or https:// link.</span>}
+      {field.key === 'badgeUrl' && <span className="field-hint">Add a badge page URL before switching access to Open.</span>}
       {field.optional && <span className="field-hint">Leave blank for a single-time agenda item.</span>}
     </div>
   );
@@ -1155,6 +1363,7 @@ function AdminPanel({ onChangePassword, onLock }) {
             <a className={`side-link${activeSection === 'about-fields' ? ' is-active' : ''}`} aria-current={activeSection === 'about-fields' ? 'location' : undefined} href="#about-fields"><span className="nav-icon">▤</span> About</a>
             <a className={`side-link${activeSection === 'topic-fields' ? ' is-active' : ''}`} aria-current={activeSection === 'topic-fields' ? 'location' : undefined} href="#topic-fields"><span className="nav-icon">◇</span> Sessions</a>
             <a className={`side-link${activeSection === 'schedule-fields' ? ' is-active' : ''}`} aria-current={activeSection === 'schedule-fields' ? 'location' : undefined} href="#schedule-fields"><span className="nav-icon">≋</span> Schedule</a>
+            <a className={`side-link${activeSection === 'badge-fields' ? ' is-active' : ''}`} aria-current={activeSection === 'badge-fields' ? 'location' : undefined} href="#badge-fields"><span className="nav-icon">▣</span> Badges</a>
             <a className={`side-link${activeSection === 'venue-fields' ? ' is-active' : ''}`} aria-current={activeSection === 'venue-fields' ? 'location' : undefined} href="#venue-fields"><span className="nav-icon">↗</span> Venue &amp; links</a>
           </nav>
           <div className="sidebar-bottom">
