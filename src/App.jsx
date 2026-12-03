@@ -1122,9 +1122,6 @@ function AdminAuthentication({ credentials, credentialsError, onLogin, onCreate 
               </button>
             </form>
           )}
-          <p className="auth-warning">
-            Browser-only lock, not server-side security. This browser’s local storage and website content remain accessible to someone with access to this device.
-          </p>
           <a className="auth-home-link" href="index.html">← View public website</a>
         </section>
       </main>
