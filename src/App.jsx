@@ -3,13 +3,14 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   CONTENT_GROUPS,
+  fetchRemoteContent,
   formatClock,
   formatDate,
   formatTimeRange,
   getScheduleTimestamp,
   loadContent,
-  resetContent,
-  saveContent,
+  resetRemoteContent,
+  saveRemoteContent,
   STORAGE_KEY
 } from './content.js';
 import {
@@ -82,11 +83,20 @@ function getScheduleKind(item) {
 function useContent() {
   const [content, setContent] = useState(() => loadContent().content);
   useEffect(() => {
+    let cancelled = false;
+    fetchRemoteContent().then((remote) => {
+      if (!cancelled && remote?.content) {
+        setContent(remote.content);
+      }
+    });
     function syncContent(event) {
       if (event.key === STORAGE_KEY) setContent(loadContent().content);
     }
     window.addEventListener('storage', syncContent);
-    return () => window.removeEventListener('storage', syncContent);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('storage', syncContent);
+    };
   }, []);
   return [content, setContent];
 }
@@ -1217,18 +1227,21 @@ function AdminPortal() {
   const [credentials, setCredentials] = useState(initialState.credentials);
   const [credentialsError] = useState(initialState.error);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [adminAuthToken, setAdminAuthToken] = useState('');
   const [showPasswordDialog, setShowPasswordDialog] = useState(false);
 
   async function login(username, password) {
     if (!await verifyAdminCredentials(username, password)) {
       throw new Error('Username or password is incorrect.');
     }
+    setAdminAuthToken(`${username.trim().toLowerCase()}:${password}`);
     setIsAuthenticated(true);
   }
 
   async function createAccount(username, password) {
     const savedCredentials = await saveAdminCredentials(username, password);
     setCredentials(savedCredentials);
+    setAdminAuthToken(`${username.trim().toLowerCase()}:${password}`);
     setIsAuthenticated(true);
   }
 
@@ -1238,6 +1251,7 @@ function AdminPortal() {
     }
     const updatedCredentials = await saveAdminCredentials(credentials.username, newPassword);
     setCredentials(updatedCredentials);
+    setAdminAuthToken(`${credentials.username}:${newPassword}`);
   }
 
   if (!isAuthenticated || credentialsError) {
@@ -1254,8 +1268,12 @@ function AdminPortal() {
   return (
     <>
       <AdminPanel
+        adminAuthToken={adminAuthToken}
         onChangePassword={() => setShowPasswordDialog(true)}
-        onLock={() => setIsAuthenticated(false)}
+        onLock={() => {
+          setIsAuthenticated(false);
+          setAdminAuthToken('');
+        }}
       />
       {showPasswordDialog && (
         <ChangeAdminPasswordDialog
@@ -1268,7 +1286,7 @@ function AdminPortal() {
   );
 }
 
-function AdminPanel({ onChangePassword, onLock }) {
+function AdminPanel({ adminAuthToken, onChangePassword, onLock }) {
   const [initialLoad] = useState(loadContent);
   const [content, setContent] = useState(initialLoad.content);
   const [status, setStatus] = useState('');
@@ -1279,6 +1297,17 @@ function AdminPanel({ onChangePassword, onLock }) {
   const hasUnsavedChanges = JSON.stringify(content) !== savedContentRef.current;
 
   useEffect(() => { document.title = `Website editor · ${content.siteName}`; }, [content.siteName]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchRemoteContent().then((remote) => {
+      if (cancelled || !remote?.content) return;
+      savedContentRef.current = JSON.stringify(remote.content);
+      setContent(remote.content);
+      setStorageError('');
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     const sectionIds = ['overview', ...CONTENT_GROUPS.map((group) => group.id)];
@@ -1323,28 +1352,36 @@ function AdminPanel({ onChangePassword, onLock }) {
     setIsError(error);
   }
 
-  function save() {
+  async function save() {
     try {
       validateContent(content);
-      const savedContent = saveContent(content);
+      const { content: savedContent, persisted } = await saveRemoteContent(content, adminAuthToken);
       savedContentRef.current = JSON.stringify(savedContent);
       setContent(savedContent);
       setStorageError('');
-      showStatus('Changes saved. Open the public website in this browser to see them.');
+      showStatus(
+        persisted
+          ? 'Changes saved and published to all devices.'
+          : 'Saved in this browser only. Connect Upstash Redis / Vercel KV on Vercel to sync across all devices.'
+      );
     } catch (error) {
       showStatus(error.message || 'Could not save your changes.', true);
       console.error('Could not save SYNCLINK website content:', error);
     }
   }
 
-  function reset() {
+  async function reset() {
     if (!window.confirm('Reset all website content to its original settings?')) return;
     try {
-      const defaultContent = resetContent();
+      const { content: defaultContent, persisted } = await resetRemoteContent(adminAuthToken);
       savedContentRef.current = JSON.stringify(defaultContent);
       setContent(defaultContent);
       setStorageError('');
-      showStatus('Website content has been reset to the original settings.');
+      showStatus(
+        persisted
+          ? 'Website content has been reset across all devices.'
+          : 'Website content reset in this browser only.'
+      );
     } catch (error) {
       showStatus(error.message || 'Could not reset website content.', true);
       console.error('Could not reset SYNCLINK website content:', error);

@@ -257,6 +257,72 @@ export function resetContent() {
   return clone(DEFAULT_CONTENT);
 }
 
+export async function fetchRemoteContent() {
+  try {
+    const response = await fetch('/api/content', { cache: 'no-store' });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (!data?.content) return { content: null, persisted: Boolean(data?.persisted) };
+    const normalized = normalize(data.content);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+    } catch {
+      // Ignore localStorage quota/privacy errors; remote content still applies.
+    }
+    return { content: normalized, persisted: Boolean(data.persisted) };
+  } catch {
+    return null;
+  }
+}
+
+export async function saveRemoteContent(content, authToken) {
+  const normalized = saveContent(content);
+  try {
+    const response = await fetch('/api/content', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-auth': authToken || ''
+      },
+      body: JSON.stringify(normalized)
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Could not publish changes to the server.');
+    }
+    const result = await response.json();
+    return { content: normalized, persisted: Boolean(result?.persisted) };
+  } catch (error) {
+    if (error instanceof TypeError) {
+      return { content: normalized, persisted: false };
+    }
+    throw error;
+  }
+}
+
+export async function resetRemoteContent(authToken) {
+  const defaults = resetContent();
+  try {
+    const response = await fetch('/api/content', {
+      method: 'DELETE',
+      headers: {
+        'x-admin-auth': authToken || ''
+      }
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Could not reset content on the server.');
+    }
+    const result = await response.json();
+    return { content: defaults, persisted: Boolean(result?.persisted) };
+  } catch (error) {
+    if (error instanceof TypeError) {
+      return { content: defaults, persisted: false };
+    }
+    throw error;
+  }
+}
+
 export function formatDate(date, longFormat = false) {
   const [year, month, day] = date.split('-').map(Number);
   const value = new Date(Date.UTC(year, month - 1, day, 12));
