@@ -1,7 +1,11 @@
+import { createClient } from 'redis';
+
 const CONTENT_KEY = 'synclink-site-content';
 const DEFAULT_ADMIN_TOKEN = 'synclink-vts-2026:IEEE-SOU-VTS-SBC';
 
-function getRedisConfig() {
+let cachedRedisClient = null;
+
+function getRestRedisConfig() {
   const directPairs = [
     ['KV_REST_API_URL', 'KV_REST_API_TOKEN'],
     ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN'],
@@ -31,7 +35,36 @@ function getRedisConfig() {
   return null;
 }
 
-async function redisCommand(config, command) {
+function getTcpRedisUrl() {
+  const directKeys = ['STORAGE_URL', 'REDIS_URL', 'STORAGE_REDIS_URL', 'KV_URL'];
+  for (const key of directKeys) {
+    const val = process.env[key];
+    if (val && (val.startsWith('redis://') || val.startsWith('rediss://'))) {
+      return val;
+    }
+  }
+
+  for (const val of Object.values(process.env)) {
+    if (typeof val === 'string' && (val.startsWith('redis://') || val.startsWith('rediss://'))) {
+      return val;
+    }
+  }
+
+  return null;
+}
+
+async function getTcpClient(url) {
+  if (cachedRedisClient && cachedRedisClient.isOpen) {
+    return cachedRedisClient;
+  }
+  const client = createClient({ url });
+  client.on('error', (err) => console.error('Redis client error:', err));
+  await client.connect();
+  cachedRedisClient = client;
+  return client;
+}
+
+async function restRedisCommand(config, command) {
   const response = await fetch(config.url, {
     method: 'POST',
     headers: {
@@ -49,6 +82,45 @@ async function redisCommand(config, command) {
   return response.json();
 }
 
+async function getStorageDriver() {
+  const restConfig = getRestRedisConfig();
+  if (restConfig) {
+    return {
+      async get() {
+        const data = await restRedisCommand(restConfig, ['GET', CONTENT_KEY]);
+        return typeof data.result === 'string' ? JSON.parse(data.result) : data.result || null;
+      },
+      async set(value) {
+        await restRedisCommand(restConfig, ['SET', CONTENT_KEY, JSON.stringify(value)]);
+      },
+      async del() {
+        await restRedisCommand(restConfig, ['DEL', CONTENT_KEY]);
+      }
+    };
+  }
+
+  const tcpUrl = getTcpRedisUrl();
+  if (tcpUrl) {
+    return {
+      async get() {
+        const client = await getTcpClient(tcpUrl);
+        const raw = await client.get(CONTENT_KEY);
+        return raw ? JSON.parse(raw) : null;
+      },
+      async set(value) {
+        const client = await getTcpClient(tcpUrl);
+        await client.set(CONTENT_KEY, JSON.stringify(value));
+      },
+      async del() {
+        const client = await getTcpClient(tcpUrl);
+        await client.del(CONTENT_KEY);
+      }
+    };
+  }
+
+  return null;
+}
+
 function isAuthorized(req) {
   const expected = process.env.ADMIN_API_SECRET || DEFAULT_ADMIN_TOKEN;
   const provided = req.headers['x-admin-auth'];
@@ -58,16 +130,15 @@ function isAuthorized(req) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
 
-  const redis = getRedisConfig();
+  const storage = await getStorageDriver();
 
   if (req.method === 'GET') {
-    if (!redis) {
+    if (!storage) {
       return res.status(200).json({ content: null, persisted: false });
     }
     try {
-      const data = await redisCommand(redis, ['GET', CONTENT_KEY]);
-      const parsed = typeof data.result === 'string' ? JSON.parse(data.result) : data.result || null;
-      return res.status(200).json({ content: parsed, persisted: true });
+      const content = await storage.get();
+      return res.status(200).json({ content, persisted: true });
     } catch (error) {
       console.error('Failed to read content from storage:', error);
       return res.status(500).json({ error: 'Could not load saved website content.' });
@@ -78,7 +149,7 @@ export default async function handler(req, res) {
     if (!isAuthorized(req)) {
       return res.status(401).json({ error: 'Unauthorized admin request.' });
     }
-    if (!redis) {
+    if (!storage) {
       return res.status(200).json({ ok: true, persisted: false });
     }
     try {
@@ -86,7 +157,7 @@ export default async function handler(req, res) {
       if (!body || typeof body !== 'object') {
         return res.status(400).json({ error: 'Invalid content payload.' });
       }
-      await redisCommand(redis, ['SET', CONTENT_KEY, JSON.stringify(body)]);
+      await storage.set(body);
       return res.status(200).json({ ok: true, persisted: true });
     } catch (error) {
       console.error('Failed to save content to storage:', error);
@@ -98,11 +169,11 @@ export default async function handler(req, res) {
     if (!isAuthorized(req)) {
       return res.status(401).json({ error: 'Unauthorized admin request.' });
     }
-    if (!redis) {
+    if (!storage) {
       return res.status(200).json({ ok: true, persisted: false });
     }
     try {
-      await redisCommand(redis, ['DEL', CONTENT_KEY]);
+      await storage.del();
       return res.status(200).json({ ok: true, persisted: true });
     } catch (error) {
       console.error('Failed to reset content in storage:', error);
