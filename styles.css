@@ -4692,3 +4692,39 @@ body {
     grid-column: 1 / -1;
   }
 }
+
+/* ---------- Speakers Revealing Soon Banner & Swapped FAQ/Venue Backgrounds ---------- */
+.speakers-section.section {
+  padding-block: 56px;
+}
+.speakers-soon-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 30px 34px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--blue);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 10px 28px rgba(20, 54, 88, 0.06);
+}
+.speakers-soon-banner .lead {
+  max-width: 58ch;
+}
+.faq-section {
+  background: var(--cream-2);
+}
+.venue-section.venue-section-map {
+  background: var(--cream);
+}
+
+@media (max-width: 640px) {
+  .speakers-section.section {
+    padding-block: 40px;
+  }
+  .speakers-soon-banner {
+    padding: 22px 18px;
+  }
+}

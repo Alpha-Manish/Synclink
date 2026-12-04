@@ -934,6 +934,10 @@ function PublicSite({ content }) {
           </div>
         </section>
 
+        <Suspense fallback={null}>
+          <FaqSection />
+        </Suspense>
+
         <section className="section venue-section venue-section-map" id="venue">
           <div className="container stack-lg">
             <div className="venue-header-row" data-motion="fade">
@@ -994,10 +998,6 @@ function PublicSite({ content }) {
             </div>
           </div>
         </section>
-
-        <Suspense fallback={null}>
-          <FaqSection />
-        </Suspense>
       </main>
 
       <footer className="site-footer footer-modern">
