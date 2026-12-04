@@ -13,10 +13,10 @@ export const DEFAULT_CONTENT = {
   topicsTitle: 'Four domains shaping an intelligent future',
   topicsDescription: 'Expert-led sessions and hands-on experiences explore connected devices, edge intelligence, wireless systems, and computer vision.',
   topics: [
-    { category: 'Domain 01', title: 'IoT & Robotics', description: 'Exploring connected devices, intelligent automation, robotics systems and their applications in modern industries and smart environments.' },
-    { category: 'Domain 02', title: 'Edge AI', description: 'Understanding how artificial intelligence is deployed directly on edge devices, enabling real-time processing, intelligent decision-making and low-latency applications.' },
-    { category: 'Domain 03', title: 'Aerospace & Wireless Communication', description: 'Exploring modern communication technologies, wireless networks, aerospace communication systems and their role in connected and intelligent infrastructure.' },
-    { category: 'Domain 04', title: 'Computer Vision', description: 'Understanding how machines interpret and analyse visual information through image processing, object detection, recognition and real-world vision-based applications.' }
+    { category: 'Domain 01', title: 'IoT & Robotics', description: 'Exploring connected devices, intelligent automation, robotics systems and their applications in modern industries and smart environments.', illustration: 'robotics' },
+    { category: 'Domain 02', title: 'Edge AI', description: 'Understanding how artificial intelligence is deployed directly on edge devices, enabling real-time processing, intelligent decision-making and low-latency applications.', illustration: 'edge-ai' },
+    { category: 'Domain 03', title: 'Aerospace & Wireless Communication', description: 'Exploring modern communication technologies, wireless networks, aerospace communication systems and their role in connected and intelligent infrastructure.', illustration: 'aerospace' },
+    { category: 'Domain 04', title: 'Computer Vision', description: 'Understanding how machines interpret and analyse visual information through image processing, object detection, recognition and real-world vision-based applications.', illustration: 'vision' }
   ],
   scheduleTitle: 'Plan your day',
   scheduleDescription: 'The schedule is tentative and may be updated during final planning.',
@@ -44,9 +44,12 @@ export const DEFAULT_CONTENT = {
   instagramUrl: 'https://www.instagram.com/ieee_silveroakuni?evlk=MTQ1dmd0ZHd3YjA2bg==',
   xUrl: 'https://x.com/IEEE_SilverOak',
   venueUrl: 'https://www.google.com/maps/search/?api=1&query=Silver+Oak+University+Ahmedabad+Gujarat',
+  venueMapUrl: 'https://maps.google.com/maps?q=Silver%20Oak%20University%2C%20Gota%2C%20Ahmedabad%2C%20Gujarat%20382481&t=&z=15&ie=UTF8&iwloc=&output=embed',
+  venueAddress: '352/353, Silver Oak University, 370/371, near Bhavik Publication, Gota, Ahmedabad, Gujarat 382481',
+  heroImageUrl: '/assets/images/hero-poster-mobility.jpg',
   badgeAccess: 'closed',
   badgeUrl: '',
-  accentColor: '#F39A1E'
+  accentColor: '#1C4B78'
 };
 
 export const CONTENT_GROUPS = [
@@ -61,7 +64,8 @@ export const CONTENT_GROUPS = [
       { key: 'eventDate', label: 'Event date', type: 'date' },
       { key: 'venue', label: 'Venue', type: 'text', maxLength: 100 },
       { key: 'university', label: 'Organization', type: 'text', maxLength: 100 },
-      { key: 'entry', label: 'Entry information', type: 'text', maxLength: 100 }
+      { key: 'entry', label: 'Entry information', type: 'text', maxLength: 100 },
+      { key: 'heroImageUrl', label: 'Hero background image URL', type: 'text', maxLength: 300 }
     ]
   },
   {
@@ -85,7 +89,18 @@ export const CONTENT_GROUPS = [
     itemFields: [
       { key: 'category', label: 'Category', type: 'text', maxLength: 40 },
       { key: 'title', label: 'Session title', type: 'text', maxLength: 100 },
-      { key: 'description', label: 'Description', type: 'textarea', maxLength: 300 }
+      { key: 'description', label: 'Description', type: 'textarea', maxLength: 300 },
+      {
+        key: 'illustration',
+        label: 'Vector illustration',
+        type: 'select',
+        options: [
+          { value: 'robotics', label: 'IoT & Robotics Vector' },
+          { value: 'edge-ai', label: 'Edge AI Chip Vector' },
+          { value: 'aerospace', label: 'Aerospace & Wireless Vector' },
+          { value: 'vision', label: 'Computer Vision Vector' }
+        ]
+      }
     ]
   },
   {
@@ -121,6 +136,8 @@ export const CONTENT_GROUPS = [
     fields: [
       { key: 'venueTitle', label: 'Venue section heading', type: 'text', maxLength: 100 },
       { key: 'venueUrl', label: 'Venue Google Maps URL', type: 'url', maxLength: 300 },
+      { key: 'venueMapUrl', label: 'Venue Map Embed URL', type: 'url', maxLength: 400 },
+      { key: 'venueAddress', label: 'Footer & venue address', type: 'textarea', maxLength: 240 },
       { key: 'ctaTitle', label: 'Registration callout', type: 'text', maxLength: 80 },
       { key: 'ctaDescription', label: 'Registration information', type: 'textarea', maxLength: 300 },
       { key: 'registrationUrl', label: 'Registration URL', type: 'url', maxLength: 300 },
@@ -207,6 +224,8 @@ function normalize(saved) {
         Object.keys(item).forEach((itemKey) => {
           if (typeof savedItem[itemKey] !== 'string' && key === 'schedule' && itemKey === 'category') {
             normalizedItem[itemKey] = inferLegacyScheduleCategory(savedItem.title || item.title);
+          } else if (typeof savedItem[itemKey] !== 'string' && key === 'topics' && itemKey === 'illustration') {
+            normalizedItem[itemKey] = item[itemKey];
           } else if (typeof savedItem[itemKey] !== 'string') {
             throw new Error(`Saved ${key} content is missing ${itemKey}.`);
           } else {

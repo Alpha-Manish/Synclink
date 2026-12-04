@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -18,6 +18,11 @@ import {
   saveAdminCredentials,
   verifyAdminCredentials
 } from './adminAuth.js';
+import { TOPIC_ILLUSTRATIONS } from './components/illustrations/index.js';
+import CountdownGauge from './components/CountdownGauge.jsx';
+
+const SpeakersSection = lazy(() => import('./components/sections/SpeakersSection.jsx'));
+const FaqSection = lazy(() => import('./components/sections/FaqSection.jsx'));
 
 const takeawayItems = [
   {
@@ -44,6 +49,7 @@ const takeawayItems = [
 gsap.registerPlugin(ScrollTrigger);
 
 function getTopicKind(topic, index) {
+  if (topic?.illustration && TOPIC_ILLUSTRATIONS[topic.illustration]) return topic.illustration;
   const text = `${topic?.category || ''} ${topic?.title || ''}`.toLowerCase();
   if (/vision|image|camera|object detection|recognition/.test(text)) return 'vision';
   if (/aerospace|wireless|communication|satellite|network/.test(text)) return 'aerospace';
@@ -52,23 +58,11 @@ function getTopicKind(topic, index) {
   return ['robotics', 'edge-ai', 'aerospace', 'vision'][index] || 'vision';
 }
 
-const topicImages = {
-  robotics: {
-    url: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=960&q=80',
-    description: 'A robot representing connected devices and intelligent automation.'
-  },
-  'edge-ai': {
-    url: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=960&q=80',
-    description: 'A close-up circuit board representing AI processing on edge devices.'
-  },
-  aerospace: {
-    url: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=960&q=80',
-    description: 'A connected view of Earth representing wireless and aerospace communications.'
-  },
-  vision: {
-    url: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=960&q=80',
-    description: 'A camera representing image processing and computer vision.'
-  }
+const topicDescriptions = {
+  robotics: 'Vector illustration of a friendly robot with connected IoT sensor nodes.',
+  'edge-ai': 'Vector illustration of an Edge AI processor chip with neural network nodes.',
+  aerospace: 'Vector illustration of Earth, an orbiting satellite, and a ground antenna.',
+  vision: 'Vector illustration of a computer vision lens with scanning brackets and crosshair.'
 };
 
 function getScheduleKind(item) {
@@ -149,17 +143,17 @@ function EventTechIllustration() {
 
 function TopicMotif({ topic, index }) {
   const kind = getTopicKind(topic, index);
-  const image = topicImages[kind];
+  const Illustration = TOPIC_ILLUSTRATIONS[kind] || TOPIC_ILLUSTRATIONS.vision;
+  const description = topicDescriptions[kind] || topic.title;
 
   return (
-    <div
-      className="motif"
-      role="img"
-      aria-label={`${topic.title}: ${image.description}`}
-      style={{ backgroundImage: `linear-gradient(0deg, rgba(10, 34, 53, .9), rgba(10, 34, 53, .08) 85%), url("${image.url}")` }}
-    >
-      <p className="motif-caption">{topic.category || kind}</p>
-      <p className="motif-image-title">{topic.title}</p>
+    <div className="motif" role="img" aria-label={`${topic.title}: ${description}`}>
+      <Illustration />
+      <div className="motif-overlay" aria-hidden="true" />
+      <div className="motif-content">
+        <p className="motif-caption">{topic.category || kind}</p>
+        <p className="motif-image-title">{topic.title}</p>
+      </div>
     </div>
   );
 }
@@ -168,18 +162,21 @@ function CountdownCard({ content, now }) {
   const cardRef = useRef(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fullscreenError, setFullscreenError] = useState('');
-  const start = getScheduleTimestamp(content.eventDate, content.schedule[0].start);
-  const end = getScheduleTimestamp(content.eventDate, content.schedule[7].end);
+  const start = getScheduleTimestamp('2026-12-15', content.schedule[0]?.start || '09:30');
+  const end = getScheduleTimestamp('2026-12-15', content.schedule[7]?.end || '17:30');
   const difference = Math.max(0, start - now);
   const total = Math.floor(difference / 1000);
   const heading = now < start ? 'Event starts in' : now < end ? 'Happening now' : 'Event concluded';
-  const values = [
-    Math.floor(total / 86400),
-    Math.floor((total % 86400) / 3600),
-    Math.floor((total % 3600) / 60),
-    total % 60
+  const days = Math.floor(total / 86400);
+  const hours = Math.floor((total % 86400) / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  const units = [
+    { label: 'Days', value: days, max: Math.max(30, days) },
+    { label: 'Hours', value: hours, max: 24 },
+    { label: 'Minutes', value: minutes, max: 60 },
+    { label: 'Seconds', value: seconds, max: 60, isAccent: true }
   ];
-  const labels = ['Days', 'Hours', 'Minutes', 'Seconds'];
 
   useEffect(() => {
     function syncFullscreenState() {
@@ -207,53 +204,64 @@ function CountdownCard({ content, now }) {
   }
 
   return (
-    <div className="countdown-card" ref={cardRef}>
+    <div className="countdown-card countdown-cockpit" ref={cardRef}>
       <div className="countdown-header">
-        <div>
+        <div className="cockpit-brand">
+          <span className="cockpit-live-pill">
+            <span className="cockpit-led" aria-hidden="true" />
+            {heading}
+          </span>
           <h2 className="countdown-event">{content.siteName}</h2>
           <p className="countdown-note">
-            {content.venue}
-            <span className="countdown-fs-only"> · {content.university}</span>
-            {' · '}
-            {formatDate(content.eventDate)}
+            {content.venue} · {content.university} · {formatDate(content.eventDate)}
           </p>
         </div>
-        <p className="countdown-status countdown-fs-only" id="cd-heading">{heading}</p>
+        <div className="cockpit-telemetry-tag" aria-hidden="true">
+          <span>DRIVE MODE</span>
+          <strong>V2X · SYMPOSIUM</strong>
+        </div>
       </div>
-      <div className="countdown" role="timer" aria-label="Time until the event starts">
-        {values.map((value, index) => (
-          <div className="cd-unit" key={labels[index]}>
-            <span className="cd-value" aria-hidden="true">
-              {String(value).padStart(2, '0').split('').map((digit, digitIndex) => (
-                <span className="cd-digit-window" key={`${labels[index]}-${digitIndex}-${digit}`}>
-                  <span className="cd-digit">{digit}</span>
-                </span>
-              ))}
-            </span>
-            <span className="sr-only">{value}</span>
-            <span className="cd-label">{labels[index]}</span>
-          </div>
-        ))}
+
+      <div className="cockpit-cluster">
+        <div className="countdown countdown-speedometers" role="timer" aria-label="Countdown to SYNCLINK on 15 December 2026 IST">
+          {units.map((unit) => (
+            <CountdownGauge
+              key={unit.label}
+              label={unit.label}
+              value={unit.value}
+              max={unit.max}
+              isAccent={unit.isAccent}
+            />
+          ))}
+        </div>
       </div>
+
       <div className="countdown-footer">
         {fullscreenError && <p className="countdown-error" role="status">{fullscreenError}</p>}
-        <a
-          className="countdown-venue-link"
-          href="#venue"
-          onClick={() => {
-            if (isFullscreen && document.fullscreenElement) {
-              document.exitFullscreen().catch(() => {});
-            }
-          }}
-        >
-          Meet us at Silver Oak <span aria-hidden="true">↗</span>
-        </a>
-        <button className="countdown-fullscreen" type="button" onClick={toggleFullscreen} aria-pressed={isFullscreen}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M8 3H3v5h2V5h3V3Zm8 0v2h3v3h2V3h-5ZM5 16H3v5h5v-2H5v-3Zm14 0v3h-3v2h5v-5h-2Z" />
-          </svg>
-          {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-        </button>
+        <div className="cockpit-indicators" aria-hidden="true">
+          <span><strong>SYS</strong> READY</span>
+          <span><strong>TIME</strong> 09:30 IST</span>
+          <span><strong>LINK</strong> CONNECTED</span>
+        </div>
+        <div className="cockpit-actions">
+          <a
+            className="countdown-venue-link"
+            href="#venue"
+            onClick={() => {
+              if (isFullscreen && document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+              }
+            }}
+          >
+            Meet us at Silver Oak <span aria-hidden="true">↗</span>
+          </a>
+          <button className="countdown-fullscreen" type="button" onClick={toggleFullscreen} aria-pressed={isFullscreen}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 3H3v5h2V5h3V3Zm8 0v2h3v3h2V3h-5ZM5 16H3v5h5v-2H5v-3Zm14 0v3h-3v2h5v-5h-2Z" />
+            </svg>
+            {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -397,31 +405,31 @@ function ScheduleTrack({ items, pathRef, trainRef, activeIndex, isMobile }) {
   return (
     <div className="timeline-viewport" tabIndex="0" aria-label="Event schedule. Scroll along the train route to explore each stop.">
       <div className="timeline-track">
-        <svg className="rail-route" viewBox={isMobile ? '0 0 400 1498' : '0 0 1000 660'} preserveAspectRatio="none" aria-hidden="true">
+        <svg className="rail-route" viewBox={isMobile ? '0 0 72 1498' : '0 0 1160 660'} preserveAspectRatio={isMobile ? 'xMidYMid meet' : 'none'} aria-hidden="true">
           <path
             ref={pathRef}
             className="rail-route-guide"
-            d={isMobile ? 'M 36 85 V 1413' : 'M 167 180 H 833 C 960 180 960 400 833 400 H 167 C 40 400 40 620 167 620 H 833'}
+            d={isMobile ? 'M 32 85 V 1413' : 'M 266 180 H 995 C 1125 180 1125 400 995 400 H 165 C 35 400 35 620 165 620 H 894'}
           />
           <RailTrack pathRef={pathRef} isMobile={isMobile} />
-          <g ref={trainRef} className="schedule-train" transform={isMobile ? 'translate(36 85)' : 'translate(167 180)'} aria-hidden="true">
+          <g ref={trainRef} className="schedule-train" transform={isMobile ? 'translate(32 85)' : 'translate(266 180)'} aria-hidden="true">
             <g transform="translate(29 0)">
               <g className="train-sprite">
-              <path d="M-83 -13h22v24h-22z M-57 -16h25v27h-25z" fill="url(#train-coach)" stroke="#D4E8F5" strokeWidth="1.5" />
-              <path d="M-80 -10h7v7h-7zm12 0h7v7h-7zm20-3h8v8h-8zm13 0h8v8h-8z" fill="#BCE4F3" />
-              <path d="M-86 11h56" stroke="#EAF4FB" strokeWidth="2" />
-              <path d="M-28 -18h30q7 0 11 6l11 15v8h-52z" fill="url(#train-engine)" stroke="#FFFFFF" strokeWidth="1.8" />
-              <path d="M-23 -14h12v9h-12zm16 0h8q4 0 6 4l5 6H-7z" fill="#C9EAF7" />
-              <path d="M-27 4h53" stroke="#0A2235" strokeWidth="2" opacity=".65" />
-              <path d="M10 -18h5v-6h8v6h3v7h-16z" fill="#12334B" stroke="#D4E8F5" strokeWidth="1.5" />
-              <path d="M22 -3h6v9h-6z" fill="#FFD47A" />
-              <path d="M-85 12h114" stroke="#0A2235" strokeWidth="3" />
-              {[-72, -43, -18, 8, 22].map((x) => (
-                <g key={x}>
-                  <circle cx={x} cy="13" r="5" fill="#0A2235" stroke="#D4E8F5" strokeWidth="1.4" />
-                  <circle cx={x} cy="13" r="1.5" fill="#91A7B5" />
-                </g>
-              ))}
+                <path d="M-83 -13h22v24h-22z M-57 -16h25v27h-25z" fill="url(#train-coach)" stroke="#D4E8F5" strokeWidth="1.5" />
+                <path d="M-80 -10h7v7h-7zm12 0h7v7h-7zm20-3h8v8h-8zm13 0h8v8h-8z" fill="#E0F2FE" />
+                <path d="M-86 10h56" stroke="#EAF4FB" strokeWidth="2" />
+                <path d="M-28 -18h30q7 0 11 6l11 15v8h-52z" fill="url(#train-engine)" stroke="#FFFFFF" strokeWidth="1.8" />
+                <path d="M-23 -14h12v9h-12zm16 0h8q4 0 6 4l5 6H-7z" fill="#E0F2FE" />
+                <path d="M-26 4h51" stroke="#93C5FD" strokeWidth="1.6" opacity=".75" />
+                <path d="M10 -18h5v-5h8v5h3v6h-16z" fill="#1C4B78" stroke="#E0F2FE" strokeWidth="1.5" />
+                <path d="M22 -3h6v8h-6z" fill="#FBBF24" />
+                <path d="M-85 11h112" stroke="#60A5FA" strokeWidth="2.5" />
+                {[-72, -43, -18, 8, 22].map((x) => (
+                  <g key={x}>
+                    <circle cx={x} cy="13" r="4.5" fill="#1C4B78" stroke="#E0F2FE" strokeWidth="1.4" />
+                    <circle cx={x} cy="13" r="1.5" fill="#E0F2FE" />
+                  </g>
+                ))}
               </g>
             </g>
             <defs>
@@ -479,8 +487,9 @@ function PublicSite({ content }) {
     const isSmallScreen = window.matchMedia?.('(max-width: 640px)').matches ?? false;
     return !prefersReducedMotion && !isSmallScreen;
   });
-  const [isMobileSchedule, setIsMobileSchedule] = useState(() => window.matchMedia?.('(max-width: 640px)').matches ?? false);
+  const [isMobileSchedule, setIsMobileSchedule] = useState(() => window.matchMedia?.('(max-width: 820px)').matches ?? false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeTopicIndex, setActiveTopicIndex] = useState(0);
   const routePathRef = useRef(null);
   const trainRef = useRef(null);
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -502,7 +511,7 @@ function PublicSite({ content }) {
   }, []);
 
   useEffect(() => {
-    const media = window.matchMedia('(max-width: 640px)');
+    const media = window.matchMedia('(max-width: 820px)');
     const updateLayout = () => setIsMobileSchedule(media.matches);
     updateLayout();
     media.addEventListener('change', updateLayout);
@@ -512,15 +521,9 @@ function PublicSite({ content }) {
   useLayoutEffect(() => {
     if (showIntro || reducedMotion) return undefined;
     const context = gsap.context(() => {
-      gsap.timeline({
-        scrollTrigger: { trigger: '.hero', start: 'top 80%', once: true }
-      })
-        .fromTo('[data-motion="glitch"]',
-          { opacity: 0, x: -12, skewX: 10, filter: 'blur(5px)' },
-          { opacity: 1, x: 7, skewX: -7, filter: 'blur(1px)', duration: 0.12, ease: 'steps(2)' })
-        .to('[data-motion="glitch"]', { x: -4, skewX: 4, filter: 'blur(2px)', duration: 0.08, ease: 'steps(2)' })
-        .to('[data-motion="glitch"]', { x: 2, skewX: -2, duration: 0.06, ease: 'steps(2)' })
-        .to('[data-motion="glitch"]', { x: 0, skewX: 0, filter: 'blur(0px)', duration: 0.45, ease: 'power3.out' });
+      gsap.fromTo('[data-motion="glitch"]',
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.75, ease: 'power3.out' });
 
       gsap.utils.toArray('[data-motion="fade"]').forEach((element) => {
         gsap.from(element, {
@@ -556,6 +559,7 @@ function PublicSite({ content }) {
       if (trainRef.current && routePathRef.current) {
         const path = routePathRef.current;
         const pathLength = path.getTotalLength();
+        const slots = gsap.utils.toArray('#schedule .schedule-track .slot');
         const progress = { value: 0 };
         const placeTrain = () => {
           const distance = progress.value * pathLength;
@@ -564,6 +568,11 @@ function PublicSite({ content }) {
           const after = path.getPointAtLength(Math.min(pathLength, distance + 2));
           const angle = Math.atan2(after.y - before.y, after.x - before.x) * (180 / Math.PI);
           trainRef.current?.setAttribute('transform', `translate(${point.x} ${point.y}) rotate(${angle})`);
+
+          const reachedIndex = Math.min(slots.length - 1, Math.floor(progress.value * slots.length));
+          slots.forEach((slot, idx) => {
+            slot.classList.toggle('is-reached', progress.value > 0.01 && idx === reachedIndex);
+          });
         };
 
         placeTrain();
@@ -609,7 +618,13 @@ function PublicSite({ content }) {
   }, [content.badgeUrl]);
 
   return (
-    <div className="public-site" style={{ '--amber': content.accentColor }}>
+    <div
+      className="public-site"
+      style={{
+        '--amber': content.accentColor,
+        '--hero-bg-image': content.heroImageUrl ? `url("${content.heroImageUrl}")` : undefined
+      }}
+    >
       {showIntro && <VehicleIntro onFinish={finishIntro} />}
       <a className="skip-link" href="#about">Skip to content</a>
       <header className="site-header">
@@ -623,8 +638,9 @@ function PublicSite({ content }) {
                 <li><a href="#about" onClick={() => setIsMobileMenuOpen(false)}>About</a></li>
                 <li><a href="#topics" onClick={() => setIsMobileMenuOpen(false)}>Sessions</a></li>
                 <li><a href="#schedule" onClick={() => setIsMobileMenuOpen(false)}>Schedule</a></li>
-                <li><a href="#venue" onClick={() => setIsMobileMenuOpen(false)}>Venue</a></li>
+                <li><a href="#speakers" onClick={() => setIsMobileMenuOpen(false)}>Speakers</a></li>
                 <li><a href="#badges" onClick={() => setIsMobileMenuOpen(false)}>Badges</a></li>
+                <li><a href="#faq" onClick={() => setIsMobileMenuOpen(false)}>FAQ</a></li>
               </ul>
               <div className="nav-controls">
                 <a
@@ -653,16 +669,68 @@ function PublicSite({ content }) {
       </header>
 
       <main id="top">
-        <section className="hero">
+        <section className="hero hero-poster" id="home">
+          <svg className="hero-left-schematic" viewBox="0 0 420 520" aria-hidden="true">
+            <g fill="none" stroke="#083D77" strokeWidth="1.5">
+              {/* Edge AI circuit traces */}
+              <path d="M-10 85 H95 L130 120 H210" opacity="0.55" />
+              <path d="M-10 135 H75 L105 165 H180" opacity="0.4" />
+              <path d="M-10 385 H110 L150 345 H225" opacity="0.5" />
+              <path d="M-10 425 H85 L120 390 H190" opacity="0.35" />
+              {/* IoT sensor nodes */}
+              <circle cx="210" cy="120" r="5" fill="#083D77" opacity="0.55" />
+              <circle cx="180" cy="165" r="4" fill="#083D77" opacity="0.45" />
+              <circle cx="225" cy="345" r="5" fill="#083D77" opacity="0.5" />
+              <circle cx="190" cy="390" r="3.5" fill="#083D77" opacity="0.4" />
+              {/* Computer Vision bounding frame */}
+              <rect x="46" y="205" width="128" height="96" rx="8" strokeDasharray="6 6" opacity="0.45" />
+              <path d="M46 227 V205 H68 M152 205 H174 V227 M46 279 V301 H68 M152 301 H174 V279" strokeWidth="2.5" opacity="0.7" />
+              <circle cx="110" cy="253" r="18" opacity="0.5" />
+              <circle cx="110" cy="253" r="5" fill="#083D77" opacity="0.6" />
+              {/* V2X wireless signal arcs */}
+              <path d="M250 220 a42 42 0 0 1 0 66" opacity="0.45" />
+              <path d="M266 206 a62 62 0 0 1 0 94" opacity="0.32" />
+              <path d="M282 192 a82 82 0 0 1 0 122" opacity="0.2" />
+            </g>
+          </svg>
           <div className="container hero-inner">
+            <p className="hero-kicker" data-motion="fade">INSIDE THE</p>
             <h1 className="hero-title" data-motion="glitch">{content.siteName}</h1>
-            <div className="hero-grid">
-              <div className="hero-copy" data-motion="fade">
-                <p className="hero-tagline">{content.tagline}</p>
-                <p className="hero-text">{content.heroDescription}</p>
-                <ul className="chips"><li>{dateShort}</li><li>{content.venue}</li><li>{content.university}</li></ul>
-                <div className="button-row"><a className="btn btn-primary" href="#topics">Explore the sessions</a><a className="btn btn-outline" href="#schedule">View schedule</a></div>
-              </div>
+            <p className="hero-tagline" data-motion="fade">{content.tagline}</p>
+            <p className="hero-text" data-motion="fade">{content.heroDescription}</p>
+
+            <ul className="hero-domain-strip" aria-label="Symposium domains" data-motion="fade">
+              {content.topics.map((topic, index) => (
+                <li key={topic.category + index}>{topic.title}</li>
+              ))}
+            </ul>
+
+            <ul className="hero-meta-row" data-motion="fade">
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v3h6V2h2v3h3v17H4V5h3V2Zm11 8H6v10h12V10Z" /></svg>
+                <span>{dateShort}</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 10.4 3.2 1.9-1 1.7-4.2-2.5V7h2Z" /></svg>
+                <span>{formatClock(content.schedule[0].start)} Onwards</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z" /></svg>
+                <span>{content.venue}, {content.university}</span>
+              </li>
+            </ul>
+
+            <div className="button-row hero-actions" data-motion="fade">
+              <a
+                className="btn btn-primary"
+                href={safeRegistrationUrl || '#venue'}
+                target={safeRegistrationUrl ? '_blank' : undefined}
+                rel={safeRegistrationUrl ? 'noopener noreferrer' : undefined}
+              >
+                Register Now
+              </a>
+              <a className="btn btn-outline" href="#topics">Explore the sessions</a>
+              <a className="btn btn-outline" href="#schedule">View schedule</a>
             </div>
           </div>
         </section>
@@ -673,25 +741,103 @@ function PublicSite({ content }) {
           </div>
         </section>
 
-        <section className="section" id="about">
-          <div className="container stack-lg">
-            <div className="split">
-              <div className="stack"><p className="eyebrow">About the event</p><h2 className="section-title">{content.aboutTitle}</h2><p className="lead">{content.aboutDescription}</p></div>
-              <div data-motion="morph"><EventTechIllustration /></div>
+        <section className="section about-section" id="about">
+          <div className="container about-grid">
+            <div className="about-panel" data-motion="fade">
+              <p className="eyebrow">About the event</p>
+              <h2 className="section-title">{content.aboutTitle}</h2>
+              <p className="lead">{content.aboutDescription}</p>
+              <ul className="about-specs">
+                <li><strong>Entry</strong><span>{content.entry}</span></li>
+                <li><strong>Venue</strong><span>{content.venue}</span></li>
+                <li><strong>Host</strong><span>{content.university}</span></li>
+              </ul>
             </div>
+            <div className="about-visual" data-motion="morph"><EventTechIllustration /></div>
           </div>
         </section>
 
-        <section className="section section-alt" id="topics">
+        <section className="section section-alt topics-section" id="topics">
           <div className="container stack-lg">
-            <div className="stack section-head" data-motion="fade"><p className="eyebrow">Sessions</p><h2 className="section-title">{content.topicsTitle}</h2><p className="lead">{content.topicsDescription}</p></div>
-            <div className="topic-grid" data-motion="cards">
-              {content.topics.map((topic, index) => (
-                <article className="card topic" key={topic.category + index}>
-                  <p className="eyebrow">{topic.category}</p><h3 className="topic-title">{topic.title}</h3><p className="topic-text">{topic.description}</p>
-                  <TopicMotif topic={topic} index={index} />
-                </article>
-              ))}
+            <div className="topics-header">
+              <div className="stack">
+                <p className="eyebrow">Sessions</p>
+                <h2 className="section-title">{content.topicsTitle}</h2>
+              </div>
+              <p className="lead">{content.topicsDescription}</p>
+            </div>
+
+            <div className="topics-showcase">
+              <div className="topics-tabs" role="tablist" aria-label="Technical session domains">
+                {content.topics.map((topic, index) => {
+                  const isSelected = activeTopicIndex === index;
+                  return (
+                    <button
+                      key={topic.category + index}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      aria-controls={`topic-panel-${index}`}
+                      id={`topic-tab-${index}`}
+                      className={`topic-tab${isSelected ? ' is-active' : ''}`}
+                      onClick={() => setActiveTopicIndex(index)}
+                    >
+                      <span className="topic-tab-num">{String(index + 1).padStart(2, '0')}</span>
+                      <span className="topic-tab-meta">
+                        <small>{topic.category}</small>
+                        <strong>{topic.title}</strong>
+                      </span>
+                      <span className="topic-tab-arrow" aria-hidden="true">→</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {(() => {
+                const currentTopic = content.topics[activeTopicIndex] || content.topics[0];
+                return (
+                  <article
+                    key={activeTopicIndex}
+                    id={`topic-panel-${activeTopicIndex}`}
+                    role="tabpanel"
+                    aria-labelledby={`topic-tab-${activeTopicIndex}`}
+                    className="topics-stage"
+                  >
+                    <div className="topics-stage-visual">
+                      <TopicMotif topic={currentTopic} index={activeTopicIndex} />
+                    </div>
+                    <div className="topics-stage-body">
+                      <div className="topics-stage-top">
+                        <span className="topic-index">{String(activeTopicIndex + 1).padStart(2, '0')}</span>
+                        <p className="eyebrow">{currentTopic.category}</p>
+                      </div>
+                      <h3 className="topics-stage-title">{currentTopic.title}</h3>
+                      <p className="topics-stage-text">{currentTopic.description}</p>
+                      <div className="topics-stage-nav">
+                        <button
+                          type="button"
+                          className="topics-nav-btn"
+                          onClick={() => setActiveTopicIndex((i) => (i - 1 + content.topics.length) % content.topics.length)}
+                          aria-label="Previous session domain"
+                        >
+                          ← Prev
+                        </button>
+                        <span className="topics-stage-count" aria-hidden="true">
+                          {String(activeTopicIndex + 1).padStart(2, '0')} / {String(content.topics.length).padStart(2, '0')}
+                        </span>
+                        <button
+                          type="button"
+                          className="topics-nav-btn"
+                          onClick={() => setActiveTopicIndex((i) => (i + 1) % content.topics.length)}
+                          aria-label="Next session domain"
+                        >
+                          Next →
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })()}
             </div>
           </div>
         </section>
@@ -713,82 +859,94 @@ function PublicSite({ content }) {
           </div>
         </section>
 
-        <section className="section badge-section" id="badges" aria-labelledby="badges-title">
-          <div className="container badge-layout">
-            <div className="badge-copy" data-motion="fade">
-              <p className="eyebrow eyebrow-light">Digital recognition</p>
-              <h2 className="section-title section-title-light" id="badges-title">Event badges</h2>
-              <p className="lead lead-light">
-                {content.badgeAccess === 'open'
-                  ? safeBadgeUrl
-                    ? 'Badge access is now open. Follow the link to view your event badge.'
-                    : 'Badge access is being prepared. Please check back soon.'
-                  : 'Badge access is currently closed. Check back when SYNCLINK goes live for updates.'}
-              </p>
-              {content.badgeAccess === 'open' && safeBadgeUrl ? (
-                <a className="badge-action" href={safeBadgeUrl} target="_blank" rel="noopener noreferrer">
-                  Open badge access <span aria-hidden="true">↗</span>
-                </a>
-              ) : (
-                <span className="badge-status" role="status">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2ZM10 7a2 2 0 1 1 4 0v2h-4V7Zm2 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z" /></svg>
-                  {content.badgeAccess === 'open' ? 'Coming soon' : 'Closed for now'}
-                </span>
-              )}
-            </div>
-            <div className="badge-preview" aria-hidden="true" data-motion="morph">
-              <span className="badge-preview-mark">S</span>
-              <span className="badge-preview-label">SYNCLINK · 2026</span>
-              <strong>Digital<br />event badge</strong>
-              <span className="badge-preview-line" />
-              <span className="badge-preview-state">{content.badgeAccess === 'open' ? 'ACCESS OPEN' : 'ACCESS LOCKED'}</span>
-            </div>
-          </div>
-        </section>
+        <Suspense fallback={null}>
+          <SpeakersSection />
+        </Suspense>
 
-        <section className="section takeaways-section" aria-labelledby="takeaways-title">
-          <div className="container">
-            <div className="takeaways-heading" data-motion="fade">
-              <div className="stack"><p className="eyebrow eyebrow-light">Takeaways</p><h2 className="section-title section-title-light" id="takeaways-title">What you take away</h2></div>
-              <p className="lead lead-light">Five practical ideas to carry into your next project.</p>
+        <section className="section takeaways-section takeaways-editorial" aria-labelledby="takeaways-title">
+          <div className="container stack-lg">
+            <div className="takeaways-bento-head">
+              <div className="stack">
+                <p className="eyebrow">Takeaways</p>
+                <h2 className="section-title" id="takeaways-title">What you take away</h2>
+              </div>
+              <p className="lead">Five practical ideas to carry into your next project.</p>
             </div>
-            <ol className="takeaway-grid" data-motion="cards">
+            <ol className="takeaways-bento">
               {takeawayItems.map((item, index) => (
-                <li className="takeaway-card" key={item.title}>
-                  <span className="takeaway-number">{String(index + 1).padStart(2, '0')}</span>
+                <li className={`takeaway-bento-card${index < 2 ? ' is-wide' : ''}`} key={item.title}>
+                  <div className="takeaway-bento-top">
+                    <span className="takeaway-bento-icon" aria-hidden="true">
+                      {index === 0 && <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3c0 1.3-.84 2.4-2 2.82V10h3a3 3 0 0 1 3 3v1.18A3 3 0 1 1 17 17v-3a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v3a3 3 0 1 1-2-2.82V13a3 3 0 0 1 3-3h3V7.82A3 3 0 0 1 12 2Z" /></svg>}
+                      {index === 1 && <svg viewBox="0 0 24 24"><path d="M9 3v2H7a2 2 0 0 0-2 2v2H3v2h2v2H3v2h2v2a2 2 0 0 0 2 2h2v2h2v-2h2v2h2v-2h2a2 2 0 0 0 2-2v-2h2v-2h-2v-2h2V9h-2V7a2 2 0 0 0-2-2h-2V3h-2v2h-2V3H9Zm-1 5h8v8H8V8Zm3.5 1.5L9.8 13h2l-.5 2.5 2.9-3.5h-2l.3-2.5Z" /></svg>}
+                      {index === 2 && <svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 0 1 8 8h-2a6 6 0 0 0-12 0H4a8 8 0 0 1 8-8Zm0 4a4 4 0 0 1 4 4h-2a2 2 0 0 0-4 0H8a4 4 0 0 1 4-4Zm0 5a2 2 0 0 1 1 3.73V20h-2v-3.27A2 2 0 0 1 12 13Z" /></svg>}
+                      {index === 3 && <svg viewBox="0 0 24 24"><path d="M12 5c5 0 9.27 3.11 11 7.5C21.27 16.89 17 20 12 20S2.73 16.89 1 12.5C2.73 8.11 7 5 12 5Zm0 2.5a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z" /></svg>}
+                      {index === 4 && <svg viewBox="0 0 24 24"><path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 3.5a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0Z" /></svg>}
+                    </span>
+                    <span className="takeaway-bento-num">{String(index + 1).padStart(2, '0')}</span>
+                  </div>
                   <h3 className="takeaway-title">{item.title}</h3>
                   <p className="takeaway-description">{item.description}</p>
+                  <span className="takeaway-bento-line" aria-hidden="true" />
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        <section className="section" id="venue">
-          <div className="container venue-layout">
-            <div className="venue-copy" data-motion="fade">
-              <p className="eyebrow venue-eyebrow"><span aria-hidden="true"></span>The venue</p>
-              <h2 className="venue-title">
-                {content.venueTitle.split('Silver Oak').map((part, index, parts) => (
-                  <React.Fragment key={index}>
-                    {part}
-                    {index < parts.length - 1 && <em>Silver Oak.</em>}
-                  </React.Fragment>
-                ))}
-              </h2>
-              <div className="venue-details">
-                <div className="venue-detail venue-location">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z" /></svg>
-                  <div>
-                    <strong>{content.venue}</strong>
-                    <p>5th floor, EB-Block</p>
-                    <p>{content.university}, Ahmedabad, Gujarat</p>
+        <section className="section badge-section badge-section-poster" id="badges" aria-labelledby="badges-title">
+          <div className="container">
+            <div className="badge-showcase" data-motion="fade">
+              <div className="badge-showcase-bar">
+                <span className="eyebrow">Digital recognition</span>
+                <span className="badge-preview-state">{content.badgeAccess === 'open' ? 'ACCESS OPEN' : 'ACCESS LOCKED'}</span>
+              </div>
+              <div className="badge-showcase-main">
+                <div className="badge-copy">
+                  <h2 className="section-title" id="badges-title">Event badges</h2>
+                  <p className="lead">
+                    {content.badgeAccess === 'open'
+                      ? safeBadgeUrl
+                        ? 'Badge access is now open. Follow the link to view your event badge.'
+                        : 'Badge access is being prepared. Please check back soon.'
+                      : 'Badge access is currently closed. Check back when SYNCLINK goes live for updates.'}
+                  </p>
+                  {content.badgeAccess === 'open' && safeBadgeUrl ? (
+                    <a className="btn btn-primary" href={safeBadgeUrl} target="_blank" rel="noopener noreferrer">
+                      Open badge access <span aria-hidden="true">↗</span>
+                    </a>
+                  ) : (
+                    <span className="badge-status-pill" role="status">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2ZM10 7a2 2 0 1 1 4 0v2h-4V7Zm2 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z" /></svg>
+                      {content.badgeAccess === 'open' ? 'Coming soon' : 'Closed for now'}
+                    </span>
+                  )}
+                </div>
+                <div className="badge-pass-strip" aria-hidden="true">
+                  <span className="badge-preview-mark">S</span>
+                  <div className="badge-pass-meta">
+                    <span className="badge-preview-label">SYNCLINK · 2026</span>
+                    <strong>Digital event badge</strong>
                   </div>
                 </div>
-                <div className="venue-detail venue-date">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v3h6V2h2v3h3v17H4V5h3V2Zm11 8H6v10h12V10Z" /></svg>
-                  <strong>{dateLong} · {formatClock(content.schedule[0].start)} IST</strong>
-                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="section venue-section venue-section-map" id="venue">
+          <div className="container stack-lg">
+            <div className="venue-header-row" data-motion="fade">
+              <div className="stack">
+                <p className="eyebrow venue-eyebrow"><span aria-hidden="true"></span>The venue</p>
+                <h2 className="venue-title">
+                  {content.venueTitle.split('Silver Oak').map((part, index, parts) => (
+                    <React.Fragment key={index}>
+                      {part}
+                      {index < parts.length - 1 && <em>Silver Oak.</em>}
+                    </React.Fragment>
+                  ))}
+                </h2>
               </div>
               <div className="venue-actions">
                 <a className="venue-directions" href={content.venueUrl} target="_blank" rel="noopener noreferrer">
@@ -805,64 +963,55 @@ function PublicSite({ content }) {
                 </a>
               </div>
             </div>
-            <div className="venue-photo" data-motion="morph">
-              <img
-                src="/assets/images/silver-oak-university.png"
-                alt="Silver Oak University campus"
-              />
+
+            <div className="venue-map-grid">
+              <div className="venue-map-frame" data-motion="morph">
+                <iframe
+                  title="Silver Oak University, Ahmedabad — Google Map"
+                  src={content.venueMapUrl || 'https://maps.google.com/maps?q=Silver%20Oak%20University%2C%20Gota%2C%20Ahmedabad%2C%20Gujarat%20382481&t=&z=15&ie=UTF8&iwloc=&output=embed'}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+              <div className="venue-info-stack" data-motion="fade">
+                <div className="venue-info-card">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z" /></svg>
+                  <div>
+                    <strong>{content.venue}</strong>
+                    <p>5th floor, EB-Block</p>
+                    <p>{content.university}, Ahmedabad, Gujarat</p>
+                  </div>
+                </div>
+                <div className="venue-info-card">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v3h6V2h2v3h3v17H4V5h3V2Zm11 8H6v10h12V10Z" /></svg>
+                  <div>
+                    <strong>Event Date &amp; Time</strong>
+                    <p>{dateLong} · {formatClock(content.schedule[0].start)} IST</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
+
+        <Suspense fallback={null}>
+          <FaqSection />
+        </Suspense>
       </main>
 
-      <footer className="site-footer">
+      <footer className="site-footer footer-modern">
         <div className="container footer-inner">
-          <div className="footer-grid">
+          <div className="footer-grid footer-grid-modern">
             <section className="footer-column footer-brand-column" aria-label={`${content.siteName} and venue`}>
               <a className="footer-brand-lockup" href="#top" aria-label={`${content.siteName}, back to top`}>
-                <img src="/assets/images/ieee-silver-oak-logo.png" alt="Silver Oak University and IEEE VTS Student Branch Chapter" />
+                <img src="/assets/images/ieee-silver-oak-logo.png" alt="Silver Oak University, IEEE Student Branch and IEEE VTS Student Branch Chapter" />
               </a>
-              <p className="footer-address">352/353, Silver Oak University, 370/371, near Bhavik Publication, Gota, Ahmedabad, Gujarat 382481</p>
-            </section>
-
-            <nav className="footer-column" aria-label="Footer quick links">
-              <h2 className="footer-heading">Quick links</h2>
-              <ul className="footer-links">
-                <li><a href="#about">The experience</a></li>
-                <li><a href="#topics">Tracks</a></li>
-                <li><a href="#schedule">Schedule</a></li>
-                <li><a href="#venue">Venue</a></li>
-                <li><a href={safeRegistrationUrl || '#venue'} target={safeRegistrationUrl ? '_blank' : undefined} rel={safeRegistrationUrl ? 'noopener noreferrer' : undefined}>Get ticket <span aria-hidden="true">↗</span></a></li>
-              </ul>
-            </nav>
-
-            <section className="footer-column" aria-labelledby="footer-contact-title">
-              <h2 className="footer-heading" id="footer-contact-title">Contact team</h2>
-              <div className="footer-contact-card">
-                <div className="footer-contact-person">
-                  <h3>{content.rishiName}</h3>
-                  <a href={`tel:${content.rishiPhone.replace(/\s/g, '')}`}>
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M6.6 2.8 9 8l-2 2.1c1.3 2.8 3.5 5 6.3 6.3l2.1-2 5.2 2.4v3.3c0 1.1-.9 2-2 2C10.2 21.7 2.3 13.8 1 5.4c-.2-1.1.7-2 1.8-2h3.8Z" />
-                    </svg>
-                    <span>{content.rishiPhone}</span>
-                  </a>
-                </div>
-                <div className="footer-contact-divider" />
-                <div className="footer-contact-person">
-                  <h3>{content.princeName}</h3>
-                  <a href={`tel:${content.princePhone.replace(/\s/g, '')}`}>
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M6.6 2.8 9 8l-2 2.1c1.3 2.8 3.5 5 6.3 6.3l2.1-2 5.2 2.4v3.3c0 1.1-.9 2-2 2C10.2 21.7 2.3 13.8 1 5.4c-.2-1.1.7-2 1.8-2h3.8Z" />
-                    </svg>
-                    <span>{content.princePhone}</span>
-                  </a>
-                </div>
+              <div className="footer-wordmark">
+                <span className="footer-wordmark-badge" aria-hidden="true">S</span>
+                <strong>{content.siteName}</strong>
               </div>
-            </section>
-
-            <section className="footer-column footer-connect" aria-labelledby="footer-connect-title">
-              <h2 className="footer-heading" id="footer-connect-title">Follow Us</h2>
+              <p className="footer-summary">{content.aboutDescription}</p>
               <div className="footer-social-links" aria-label="IEEE Silver Oak University social media">
                 <a href={content.linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -882,12 +1031,73 @@ function PublicSite({ content }) {
                   </svg>
                 </a>
               </div>
-              <p>Stay connected with us on social media for the latest updates, events and cloud computing insights!</p>
+            </section>
+
+            <nav className="footer-column" aria-label="Navigate">
+              <h2 className="footer-heading">Navigate</h2>
+              <ul className="footer-links">
+                <li><a href="#about">About</a></li>
+                <li><a href="#topics">Sessions</a></li>
+                <li><a href="#schedule">Schedule</a></li>
+                <li><a href="#speakers">Speakers</a></li>
+                <li><a href="#badges">Badges</a></li>
+              </ul>
+            </nav>
+
+            <nav className="footer-column" aria-label="Quick Links">
+              <h2 className="footer-heading">Quick Links</h2>
+              <ul className="footer-links">
+                <li>
+                  <a
+                    href={safeRegistrationUrl || '#venue'}
+                    target={safeRegistrationUrl ? '_blank' : undefined}
+                    rel={safeRegistrationUrl ? 'noopener noreferrer' : undefined}
+                  >
+                    Register <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+                <li><a href="#venue">Venue &amp; Map</a></li>
+                <li><a href="#faq">FAQ</a></li>
+                <li><a href={content.venueUrl} target="_blank" rel="noopener noreferrer">Directions <span aria-hidden="true">↗</span></a></li>
+                <li><a href="admin.html">Admin Portal</a></li>
+              </ul>
+            </nav>
+
+            <section className="footer-column" aria-labelledby="footer-contact-title">
+              <h2 className="footer-heading" id="footer-contact-title">Contact</h2>
+              <ul className="footer-contact-list">
+                <li>
+                  <a href={`tel:${content.rishiPhone.replace(/\s/g, '')}`}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6.6 2.8 9 8l-2 2.1c1.3 2.8 3.5 5 6.3 6.3l2.1-2 5.2 2.4v3.3c0 1.1-.9 2-2 2C10.2 21.7 2.3 13.8 1 5.4c-.2-1.1.7-2 1.8-2h3.8Z" />
+                    </svg>
+                    <span>{content.rishiPhone} ({content.rishiName})</span>
+                  </a>
+                </li>
+                <li>
+                  <a href={`tel:${content.princePhone.replace(/\s/g, '')}`}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6.6 2.8 9 8l-2 2.1c1.3 2.8 3.5 5 6.3 6.3l2.1-2 5.2 2.4v3.3c0 1.1-.9 2-2 2C10.2 21.7 2.3 13.8 1 5.4c-.2-1.1.7-2 1.8-2h3.8Z" />
+                    </svg>
+                    <span>{content.princePhone} ({content.princeName})</span>
+                  </a>
+                </li>
+                <li className="footer-contact-address">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z" />
+                  </svg>
+                  <span>{content.venueAddress}</span>
+                </li>
+              </ul>
             </section>
           </div>
-          <div className="footer-bottom">
-            <p>© {new Date().getFullYear()} {content.siteName} · {content.university}</p>
-            <p>{dateShort} · {timeRange}</p>
+
+          <div className="footer-bottom footer-bottom-modern">
+            <p>© {new Date().getFullYear()} {content.siteName} · {content.university} · All rights reserved.</p>
+            <p className="footer-bottom-date">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v3h6V2h2v3h3v17H4V5h3V2Zm11 8H6v10h12V10Z" /></svg>
+              <span>{dateShort} · {timeRange}</span>
+            </p>
           </div>
         </div>
         <svg className="footer-skyline" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -960,6 +1170,14 @@ function AdminGroup({ group, content, onChange }) {
                     <AdminField key={field.key} field={field} value={item[field.key]} path={`${group.collection}.${index}.${field.key}`} onChange={onChange} />
                   ))}
                 </div>
+                {group.collection === 'topics' && item.illustration && TOPIC_ILLUSTRATIONS[item.illustration] && (() => {
+                  const Preview = TOPIC_ILLUSTRATIONS[item.illustration];
+                  return (
+                    <div style={{ marginTop: 12, borderRadius: 10, overflow: 'hidden', height: 92, position: 'relative' }}>
+                      <Preview />
+                    </div>
+                  );
+                })()}
               </article>
             ))}
           </div>
