@@ -79,6 +79,14 @@ function getScheduleKind(item) {
 function useContent() {
   const [content, setContent] = useState(() => loadContent().content);
   useEffect(() => {
+    const onPointerMove = (e) => {
+      document.documentElement.style.setProperty('--cursor-x', `${e.clientX}px`);
+      document.documentElement.style.setProperty('--cursor-y', `${e.clientY}px`);
+    };
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onPointerMove);
+  }, []);
+  useEffect(() => {
     let cancelled = false;
     fetchRemoteContent().then((remote) => {
       if (!cancelled && remote?.content) {
@@ -779,16 +787,7 @@ function PublicSite({ content }) {
                 <li><strong>Host</strong><span>{content.university}</span></li>
               </ul>
             </div>
-            <div className="about-visual" data-motion="fade">
-              <figure className="about-photo-frame">
-                <img
-                  src={ABOUT_MEDIA.editorial.src}
-                  alt={ABOUT_MEDIA.editorial.alt}
-                  loading="lazy"
-                  style={{ objectPosition: ABOUT_MEDIA.editorial.objectPosition }}
-                />
-              </figure>
-            </div>
+            <div className="about-visual" data-motion="morph"><EventTechIllustration /></div>
           </div>
         </section>
 
@@ -839,20 +838,7 @@ function PublicSite({ content }) {
                     className="topics-stage"
                   >
                     <div className="topics-stage-visual">
-                      {(() => {
-                        const kind = getTopicKind(currentTopic, activeTopicIndex);
-                        const media = DOMAIN_MEDIA[kind] || DOMAIN_MEDIA.robotics;
-                        return (
-                          <div className="domain-card-media" style={{ borderRadius: '10px', height: '100%' }}>
-                            <img
-                              src={media.src}
-                              alt={media.alt}
-                              loading="lazy"
-                              style={{ objectPosition: media.objectPosition }}
-                            />
-                          </div>
-                        );
-                      })()}
+                      <TopicMotif topic={currentTopic} index={activeTopicIndex} />
                     </div>
                     <div className="topics-stage-body">
                       <div className="topics-stage-top">

@@ -1087,3 +1087,213 @@
     border-bottom: 1px solid var(--border-subtle);
   }
 }
+
+/* ==========================================================
+   APPLE UI EXPERIENCE — Translucent Vibrancy & Precision
+   ========================================================== */
+
+body {
+  background: #fbfbfd;
+  color: #1d1d1f;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Frosted glass sticky navigation */
+.site-header,
+header {
+  background: rgba(251, 251, 253, 0.78) !important;
+  backdrop-filter: saturate(180%) blur(20px) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(20px) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Apple-grade display typography */
+.hero-title,
+.section-title {
+  letter-spacing: -0.03em;
+  color: #0a2235;
+}
+
+/* Pill-shaped Apple CTAs with tactile spring */
+.btn,
+.btn-primary,
+.btn-outline {
+  border-radius: 999px !important;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: transform 0.22s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.22s ease, background-color 0.22s ease !important;
+}
+
+.btn:active,
+.btn-primary:active,
+.btn-outline:active {
+  transform: scale(0.97) !important;
+}
+
+/* Bento-style elevated cards */
+.about-panel,
+.about-photo-frame,
+.topics-stage,
+.speaker-banner-card,
+.schedule-card,
+.faq-item,
+.countdown-card {
+  border-radius: 20px !important;
+  border: 1px solid rgba(0, 0, 0, 0.06) !important;
+  box-shadow: 0 4px 24px rgba(10, 34, 53, 0.05) !important;
+  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.35s cubic-bezier(0.25, 1, 0.5, 1) !important;
+}
+
+.speaker-banner-card:hover,
+.schedule-card:hover {
+  transform: translateY(-4px) scale(1.01) !important;
+  box-shadow: 0 16px 40px rgba(10, 34, 53, 0.09) !important;
+}
+
+/* Soft Apple-style pills & tabs */
+.hero-domain-strip li,
+.topic-tab,
+.about-specs li {
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 0, 0, 0.07) !important;
+}
+
+.topic-tab.is-active {
+  background: #ffffff !important;
+  box-shadow: 0 8px 24px rgba(10, 34, 53, 0.08) !important;
+  border-color: rgba(40, 120, 165, 0.35) !important;
+}
+
+/* ==========================================================
+   GLASS, MIRROR SHEEN & CURSOR SPOTLIGHT EFFECTS
+   ========================================================== */
+
+:root {
+  --cursor-x: 50vw;
+  --cursor-y: 35vh;
+}
+
+/* Subtle ambient cursor spotlight */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background:
+    radial-gradient(
+      26px circle at var(--cursor-x) var(--cursor-y),
+      rgba(40, 120, 165, 0.28),
+      transparent 100%
+    ),
+    radial-gradient(
+      420px circle at var(--cursor-x) var(--cursor-y),
+      rgba(40, 120, 165, 0.15),
+      transparent 65%
+    );
+}
+
+/* Frosted glass + mirror specular highlight on cards */
+.about-panel,
+.topics-stage,
+.speaker-banner-card,
+.schedule-card,
+.faq-item {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.76) !important;
+  backdrop-filter: saturate(180%) blur(22px) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(22px) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 30px rgba(10, 34, 53, 0.06) !important;
+}
+
+.countdown-card {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(24px, 3vw, 36px) clamp(24px, 3.5vw, 40px) !important;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  background: rgba(10, 34, 53, 0.88) !important;
+  backdrop-filter: saturate(180%) blur(24px) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(24px) !important;
+  border: 1px solid rgba(141, 213, 241, 0.22) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 16px 40px rgba(10, 34, 53, 0.22) !important;
+}
+
+.countdown-gauges {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  align-items: center;
+  justify-items: center;
+  margin-block: 4px;
+}
+
+@media (max-width: 720px) {
+  .countdown-gauges {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+.about-panel::before,
+.topics-stage::before,
+.speaker-banner-card::before,
+.schedule-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.05) 38%,
+    rgba(141, 213, 241, 0.08) 65%,
+    rgba(255, 255, 255, 0.28) 100%
+  );
+  opacity: 0.45;
+  transition: opacity 0.35s ease;
+}
+
+.about-panel:hover::before,
+.topics-stage:hover::before,
+.speaker-banner-card:hover::before,
+.schedule-card:hover::before {
+  opacity: 0.9;
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  body::before {
+    display: none;
+  }
+}
+
+/* Full-bleed Technical Domain vector banner */
+.topics-stage {
+  height: auto !important;
+  grid-template-rows: auto auto !important;
+}
+
+.topics-stage-visual,
+.topic-motif {
+  width: 100%;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  padding: 0 !important;
+}
+
+.topics-stage-visual svg,
+.topic-motif svg {
+  width: 100% !important;
+  height: auto !important;
+  display: block;
+}
