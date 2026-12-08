@@ -1087,3 +1087,40 @@
     border-bottom: 1px solid var(--border-subtle);
   }
 }
+
+/* ---------- Mobile Hero Car Framing & Navbar Logo Overlap Fix ---------- */
+@media (max-width: 900px) {
+  .brand {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .brand img {
+    width: 100%;
+    max-width: 220px;
+    height: auto;
+    object-fit: contain;
+  }
+  .nav-controls {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-bg-photo {
+    object-fit: cover;
+    object-position: 74% center;
+    opacity: 0.34;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand img {
+    width: 100%;
+    max-width: min(195px, calc(100vw - 182px));
+  }
+  .nav-register {
+    padding-inline: 11px;
+    font-size: 11px;
+  }
+}
