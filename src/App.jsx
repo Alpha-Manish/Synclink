@@ -1107,7 +1107,6 @@ function PublicSite({ content }) {
                 <li><a href="#venue">Venue &amp; Map</a></li>
                 <li><a href="#faq">FAQ</a></li>
                 <li><a href={content.venueUrl} target="_blank" rel="noopener noreferrer">Directions <span aria-hidden="true">↗</span></a></li>
-                <li><a href="admin.html">Admin Portal</a></li>
               </ul>
             </nav>
 
