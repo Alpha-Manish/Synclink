@@ -18,8 +18,10 @@ import {
   saveAdminCredentials,
   verifyAdminCredentials
 } from './adminAuth.js';
+import { Bot, Cpu, Radio, ScanEye, Sparkles, Compass } from 'lucide-react';
 import { TOPIC_ILLUSTRATIONS } from './components/illustrations/index.js';
 import CountdownGauge from './components/CountdownGauge.jsx';
+import { HERO_MEDIA, ABOUT_MEDIA, DOMAIN_MEDIA, ACTIVITY_MEDIA } from './data/imageAssets.js';
 
 const SpeakersSection = lazy(() => import('./components/sections/SpeakersSection.jsx'));
 const FaqSection = lazy(() => import('./components/sections/FaqSection.jsx'));
@@ -415,32 +417,49 @@ function ScheduleTrack({ items, pathRef, trainRef, activeIndex, isMobile }) {
           <g ref={trainRef} className="schedule-train" transform={isMobile ? 'translate(32 85)' : 'translate(266 180)'} aria-hidden="true">
             <g transform="translate(29 0)">
               <g className="train-sprite">
-                <path d="M-83 -13h22v24h-22z M-57 -16h25v27h-25z" fill="url(#train-coach)" stroke="#D4E8F5" strokeWidth="1.5" />
-                <path d="M-80 -10h7v7h-7zm12 0h7v7h-7zm20-3h8v8h-8zm13 0h8v8h-8z" fill="#E0F2FE" />
-                <path d="M-86 10h56" stroke="#EAF4FB" strokeWidth="2" />
-                <path d="M-28 -18h30q7 0 11 6l11 15v8h-52z" fill="url(#train-engine)" stroke="#FFFFFF" strokeWidth="1.8" />
-                <path d="M-23 -14h12v9h-12zm16 0h8q4 0 6 4l5 6H-7z" fill="#E0F2FE" />
-                <path d="M-26 4h51" stroke="#93C5FD" strokeWidth="1.6" opacity=".75" />
-                <path d="M10 -18h5v-5h8v5h3v6h-16z" fill="#1C4B78" stroke="#E0F2FE" strokeWidth="1.5" />
-                <path d="M22 -3h6v8h-6z" fill="#FBBF24" />
-                <path d="M-85 11h112" stroke="#60A5FA" strokeWidth="2.5" />
-                {[-72, -43, -18, 8, 22].map((x) => (
+                {/* Subtle track shadow */}
+                <ellipse cx="-24" cy="17" rx="64" ry="4" fill="rgba(10, 34, 53, 0.22)" />
+                {/* Rear passenger coach */}
+                <rect x="-86" y="-12" width="44" height="23" rx="4" fill="url(#train-coach)" stroke="#D4E8F5" strokeWidth="1.2" />
+                <rect x="-81" y="-7" width="14" height="7" rx="1.5" fill="#0A2235" stroke="#8DD5F1" strokeWidth="0.7" />
+                <rect x="-63" y="-7" width="16" height="7" rx="1.5" fill="#0A2235" stroke="#8DD5F1" strokeWidth="0.7" />
+                <line x1="-86" y1="4" x2="-42" y2="4" stroke="#2878A5" strokeWidth="2" />
+                {/* Articulated coupler */}
+                <rect x="-42" y="-7" width="5" height="15" rx="1" fill="#12334B" />
+                {/* Aerodynamic lead locomotive */}
+                <path
+                  d="M-37 -14 H10 C22 -14 31 -5 36 6 C37 9 35 11 31 11 H-37 Z"
+                  fill="url(#train-engine)"
+                  stroke="#FFFFFF"
+                  strokeWidth="1.3"
+                />
+                {/* Panoramic cockpit windshield & side windows */}
+                <path d="M10 -11 C19 -11 25 -5 29 1 H8 Z" fill="#0A2235" stroke="#8DD5F1" strokeWidth="0.8" />
+                <rect x="-31" y="-8" width="15" height="7" rx="1.5" fill="#0A2235" stroke="#8DD5F1" strokeWidth="0.7" />
+                <rect x="-12" y="-8" width="16" height="7" rx="1.5" fill="#0A2235" stroke="#8DD5F1" strokeWidth="0.7" />
+                {/* IEEE blue livery stripe & LED headlight */}
+                <path d="M-37 4 H33" stroke="#2878A5" strokeWidth="2.2" />
+                <rect x="31" y="4" width="4" height="3.5" rx="1.5" fill="#FEF08A" />
+                {/* Undercarriage & bogie wheels */}
+                <line x1="-84" y1="11" x2="32" y2="11" stroke="#0A2235" strokeWidth="2.5" />
+                {[-74, -54, -26, -12, 12, 24].map((x) => (
                   <g key={x}>
-                    <circle cx={x} cy="13" r="4.5" fill="#1C4B78" stroke="#E0F2FE" strokeWidth="1.4" />
-                    <circle cx={x} cy="13" r="1.5" fill="#E0F2FE" />
+                    <circle cx={x} cy="13.5" r="3.6" fill="#12334B" stroke="#CBD5E1" strokeWidth="1.2" />
+                    <circle cx={x} cy="13.5" r="1.2" fill="#8DD5F1" />
                   </g>
                 ))}
               </g>
             </g>
             <defs>
               <linearGradient id="train-coach" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#64B6DC" />
-                <stop offset="1" stopColor="#185779" />
+                <stop offset="0" stopColor="#F8FAFC" />
+                <stop offset="0.65" stopColor="#E2E8F0" />
+                <stop offset="1" stopColor="#94A3B8" />
               </linearGradient>
               <linearGradient id="train-engine" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#8DD5F1" />
-                <stop offset=".55" stopColor="#2878A5" />
-                <stop offset="1" stopColor="#155175" />
+                <stop offset="0" stopColor="#FFFFFF" />
+                <stop offset="0.6" stopColor="#EAF4FB" />
+                <stop offset="1" stopColor="#CBD5E1" />
               </linearGradient>
             </defs>
           </g>
@@ -670,6 +689,13 @@ function PublicSite({ content }) {
 
       <main id="top">
         <section className="hero hero-poster" id="home">
+          <img
+            className="hero-bg-photo"
+            src={HERO_MEDIA.mobilityPoster.src}
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+          />
           <svg className="hero-left-schematic" viewBox="0 0 420 520" aria-hidden="true">
             <g fill="none" stroke="#083D77" strokeWidth="1.5">
               {/* Edge AI circuit traces */}
@@ -753,7 +779,16 @@ function PublicSite({ content }) {
                 <li><strong>Host</strong><span>{content.university}</span></li>
               </ul>
             </div>
-            <div className="about-visual" data-motion="morph"><EventTechIllustration /></div>
+            <div className="about-visual" data-motion="fade">
+              <figure className="about-photo-frame">
+                <img
+                  src={ABOUT_MEDIA.editorial.src}
+                  alt={ABOUT_MEDIA.editorial.alt}
+                  loading="lazy"
+                  style={{ objectPosition: ABOUT_MEDIA.editorial.objectPosition }}
+                />
+              </figure>
+            </div>
           </div>
         </section>
 
@@ -804,7 +839,20 @@ function PublicSite({ content }) {
                     className="topics-stage"
                   >
                     <div className="topics-stage-visual">
-                      <TopicMotif topic={currentTopic} index={activeTopicIndex} />
+                      {(() => {
+                        const kind = getTopicKind(currentTopic, activeTopicIndex);
+                        const media = DOMAIN_MEDIA[kind] || DOMAIN_MEDIA.robotics;
+                        return (
+                          <div className="domain-card-media" style={{ borderRadius: '10px', height: '100%' }}>
+                            <img
+                              src={media.src}
+                              alt={media.alt}
+                              loading="lazy"
+                              style={{ objectPosition: media.objectPosition }}
+                            />
+                          </div>
+                        );
+                      })()}
                     </div>
                     <div className="topics-stage-body">
                       <div className="topics-stage-top">
@@ -860,7 +908,7 @@ function PublicSite({ content }) {
         </section>
 
         <Suspense fallback={null}>
-          <SpeakersSection />
+          <SpeakersSection content={content} />
         </Suspense>
 
         <section className="section takeaways-section takeaways-editorial" aria-labelledby="takeaways-title">
@@ -935,7 +983,7 @@ function PublicSite({ content }) {
         </section>
 
         <Suspense fallback={null}>
-          <FaqSection />
+          <FaqSection content={content} />
         </Suspense>
 
         <section className="section venue-section venue-section-map" id="venue">
@@ -1617,6 +1665,8 @@ function AdminPanel({ adminAuthToken, onChangePassword, onLock }) {
             <a className={`side-link${activeSection === 'schedule-fields' ? ' is-active' : ''}`} aria-current={activeSection === 'schedule-fields' ? 'location' : undefined} href="#schedule-fields"><span className="nav-icon">≋</span> Schedule</a>
             <a className={`side-link${activeSection === 'badge-fields' ? ' is-active' : ''}`} aria-current={activeSection === 'badge-fields' ? 'location' : undefined} href="#badge-fields"><span className="nav-icon">▣</span> Badges</a>
             <a className={`side-link${activeSection === 'venue-fields' ? ' is-active' : ''}`} aria-current={activeSection === 'venue-fields' ? 'location' : undefined} href="#venue-fields"><span className="nav-icon">↗</span> Venue &amp; links</a>
+            <a className={`side-link${activeSection === 'speaker-fields' ? ' is-active' : ''}`} aria-current={activeSection === 'speaker-fields' ? 'location' : undefined} href="#speaker-fields"><span className="nav-icon">◎</span> Speakers</a>
+            <a className={`side-link${activeSection === 'faq-fields' ? ' is-active' : ''}`} aria-current={activeSection === 'faq-fields' ? 'location' : undefined} href="#faq-fields"><span className="nav-icon">?</span> FAQ</a>
           </nav>
           <div className="sidebar-bottom">
             <div className={`storage-indicator${hasUnsavedChanges ? ' has-unsaved-changes' : ''}`}><span className="status-dot" />{hasUnsavedChanges ? 'Unsaved changes' : 'All changes saved'}</div>
