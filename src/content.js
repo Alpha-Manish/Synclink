@@ -46,6 +46,62 @@ export const DEFAULT_CONTENT = {
   venueUrl: 'https://www.google.com/maps/search/?api=1&query=Silver+Oak+University+Ahmedabad+Gujarat',
   venueMapUrl: 'https://maps.google.com/maps?q=Silver%20Oak%20University%2C%20Gota%2C%20Ahmedabad%2C%20Gujarat%20382481&t=&z=15&ie=UTF8&iwloc=&output=embed',
   venueAddress: '352/353, Silver Oak University, 370/371, near Bhavik Publication, Gota, Ahmedabad, Gujarat 382481',
+  speakersTitle: 'Revealing soon...',
+  speakersDescription: 'Our speaker lineup across IoT & Robotics, Edge AI, Aerospace & Wireless Communication, and Computer Vision will be announced shortly.',
+  speakers: [
+    {
+      name: 'Revealing soon...',
+      role: 'Keynote & Technical Track Speaker',
+      topic: 'IoT & Robotics',
+      image: '',
+      bio: 'Stay tuned for our upcoming speaker announcement covering connected devices and intelligent automation.'
+    },
+    {
+      name: 'Revealing soon...',
+      role: 'Keynote & Technical Track Speaker',
+      topic: 'Edge AI',
+      image: '',
+      bio: 'Stay tuned for our upcoming speaker announcement covering on-device intelligence and low-latency inference.'
+    },
+    {
+      name: 'Revealing soon...',
+      role: 'Keynote & Technical Track Speaker',
+      topic: 'Aerospace & Wireless Communication',
+      image: '',
+      bio: 'Stay tuned for our upcoming speaker announcement covering next-gen wireless networks and V2X systems.'
+    },
+    {
+      name: 'Revealing soon...',
+      role: 'Keynote & Technical Track Speaker',
+      topic: 'Computer Vision',
+      image: '',
+      bio: 'Stay tuned for our upcoming speaker announcement covering real-time perception and visual intelligence.'
+    }
+  ],
+  faqsTitle: 'Frequently asked questions',
+  faqsDescription: 'Everything you need to know before arriving at Silver Oak University.',
+  faqs: [
+    {
+      question: 'Who can attend SYNCLINK 2026?',
+      answer: 'SYNCLINK is open to engineering students, IEEE members, researchers, and technology enthusiasts interested in vehicular technology, IoT, edge AI, wireless communication, and computer vision.'
+    },
+    {
+      question: 'Is there any registration fee?',
+      answer: 'No, attendance is free. Register online using the Register button in the navigation bar to reserve your seat at Aryabhatt Auditorium.'
+    },
+    {
+      question: 'Will participants receive certificates or digital badges?',
+      answer: 'Yes. Certificates are distributed during the valedictory session at 4:30 PM, and digital event badges will be unlocked in the Event Badges section.'
+    },
+    {
+      question: 'What should I bring on the event day?',
+      answer: 'Please carry your college/institution ID card and your registration confirmation. A notebook or laptop is optional for the afternoon hands-on activities.'
+    },
+    {
+      question: 'Where is the venue located?',
+      answer: 'Aryabhatt Auditorium, 5th Floor, EB-Block, Silver Oak University, near Bhavik Publication, Gota, Ahmedabad, Gujarat 382481.'
+    }
+  ],
   heroImageUrl: '/assets/images/hero-poster-mobility.jpg',
   badgeAccess: 'closed',
   badgeUrl: '',
@@ -150,6 +206,37 @@ export const CONTENT_GROUPS = [
       { key: 'instagramUrl', label: 'Instagram URL', type: 'url', maxLength: 300 },
       { key: 'xUrl', label: 'X URL', type: 'url', maxLength: 300 },
       { key: 'accentColor', label: 'Website accent color', type: 'color' }
+    ]
+  },
+  {
+    id: 'speaker-fields',
+    title: 'Speakers',
+    description: 'Manage speaker profiles, portraits, designations, and bios.',
+    fields: [
+      { key: 'speakersTitle', label: 'Section heading', type: 'text', maxLength: 100 },
+      { key: 'speakersDescription', label: 'Section description', type: 'textarea', maxLength: 300 }
+    ],
+    collection: 'speakers',
+    itemFields: [
+      { key: 'name', label: 'Speaker name', type: 'text', maxLength: 100 },
+      { key: 'role', label: 'Designation / Role', type: 'text', maxLength: 120 },
+      { key: 'topic', label: 'Track / Topic', type: 'text', maxLength: 80 },
+      { key: 'image', label: 'Portrait image URL', type: 'text', maxLength: 300, optional: true },
+      { key: 'bio', label: 'Speaker bio', type: 'textarea', maxLength: 300 }
+    ]
+  },
+  {
+    id: 'faq-fields',
+    title: 'FAQ',
+    description: 'Edit frequently asked questions shown on the homepage.',
+    fields: [
+      { key: 'faqsTitle', label: 'Section heading', type: 'text', maxLength: 100 },
+      { key: 'faqsDescription', label: 'Section description', type: 'textarea', maxLength: 300 }
+    ],
+    collection: 'faqs',
+    itemFields: [
+      { key: 'question', label: 'Question', type: 'text', maxLength: 160 },
+      { key: 'answer', label: 'Answer', type: 'textarea', maxLength: 400 }
     ]
   }
 ];

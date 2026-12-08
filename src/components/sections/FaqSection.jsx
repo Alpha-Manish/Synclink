@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
 import { SITE_SECTIONS_CONTENT } from '../../data/siteContent.js';
 
-export default function FaqSection() {
-  const { eyebrow, title, description, items } = SITE_SECTIONS_CONTENT.faqs;
+export default function FaqSection({ content }) {
+  const fallback = SITE_SECTIONS_CONTENT.faqs;
+  const eyebrow = fallback.eyebrow;
+  const title = content?.faqsTitle || fallback.title;
+  const description = content?.faqsDescription || fallback.description;
+  const items = Array.isArray(content?.faqs) && content.faqs.length ? content.faqs : fallback.items;
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
