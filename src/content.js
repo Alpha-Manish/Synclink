@@ -46,36 +46,36 @@ export const DEFAULT_CONTENT = {
   venueUrl: 'https://www.google.com/maps/search/?api=1&query=Silver+Oak+University+Ahmedabad+Gujarat',
   venueMapUrl: 'https://maps.google.com/maps?q=Silver%20Oak%20University%2C%20Gota%2C%20Ahmedabad%2C%20Gujarat%20382481&t=&z=15&ie=UTF8&iwloc=&output=embed',
   venueAddress: '352/353, Silver Oak University, 370/371, near Bhavik Publication, Gota, Ahmedabad, Gujarat 382481',
-  speakersTitle: 'Revealing soon...',
-  speakersDescription: 'Our speaker lineup across IoT & Robotics, Edge AI, Vehicular Technology, and Computer Vision will be announced shortly.',
+  speakersTitle: 'Meet our experts',
+  speakersDescription: 'Industry practitioners and academic researchers leading sessions across IoT & Robotics, Edge AI, Vehicular Technology, and 6G connected mobility.',
   speakers: [
     {
-      name: 'Revealing soon...',
-      role: 'Keynote & Technical Track Speaker',
-      topic: 'IoT & Robotics',
-      image: '',
-      bio: 'Stay tuned for our upcoming speaker announcement covering connected devices and intelligent automation.'
+      name: 'Dr. Mani Shekhar Gupta',
+      role: 'IEEE Senior Member · Fellow IETE · Assistant Professor, Adani University',
+      topic: '6G Vehicular Networks',
+      image: '/assets/images/speaker-mani-gupta.jpg',
+      bio: 'AI-Driven Spectrum and Resource Management in 6G Vehicular Networks.'
     },
     {
-      name: 'Revealing soon...',
-      role: 'Keynote & Technical Track Speaker',
+      name: 'Mr. Chintan Patel',
+      role: 'Academic Associate, Indian Institute of Management, Ahmedabad',
       topic: 'Edge AI',
-      image: '',
-      bio: 'Stay tuned for our upcoming speaker announcement covering on-device intelligence and low-latency inference.'
+      image: '/assets/images/speaker-chintan-patel.jpg',
+      bio: 'Deploying real-time intelligence and low-latency AI at the edge.'
     },
     {
-      name: 'Revealing soon...',
-      role: 'Keynote & Technical Track Speaker',
+      name: 'Mr. Himanshu Chudasama',
+      role: 'Robotics Engineer, Kevares Autonomous Services · Technical Executive, Allbotix',
+      topic: 'IoT & Robotics',
+      image: '/assets/images/speaker-himanshu-chudasama.jpg',
+      bio: 'Building autonomous robotics systems and connected IoT hardware.'
+    },
+    {
+      name: 'Dr. Manan Pathak',
+      role: 'Senior Manager, Gujarat Energy Research & Management Institute',
       topic: 'Vehicular Technology',
-      image: '',
-      bio: 'Stay tuned for our upcoming speaker announcement covering next-gen wireless networks and V2X systems.'
-    },
-    {
-      name: 'Revealing soon...',
-      role: 'Keynote & Technical Track Speaker',
-      topic: 'Computer Vision',
-      image: '',
-      bio: 'Stay tuned for our upcoming speaker announcement covering real-time perception and visual intelligence.'
+      image: '/assets/images/speaker-manan-pathak.jpg',
+      bio: 'Advancing intelligent mobility, clean transport, and vehicular systems.'
     }
   ],
   faqsTitle: 'Frequently asked questions',
@@ -360,6 +360,11 @@ function normalize(saved) {
   }
   if (result.schedule[1]?.title === 'Opening & Welcome' && result.schedule[8]?.title === 'Event Ends') {
     result.schedule = clone(DEFAULT_CONTENT.schedule);
+  }
+  if (result.speakersTitle === 'Revealing soon...') {
+    result.speakersTitle = DEFAULT_CONTENT.speakersTitle;
+    result.speakersDescription = DEFAULT_CONTENT.speakersDescription;
+    result.speakers = clone(DEFAULT_CONTENT.speakers);
   }
   return result;
 }

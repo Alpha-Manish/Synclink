@@ -1,8 +1,5 @@
 import React from 'react';
-import { Bot, Cpu, Radio, ScanEye } from 'lucide-react';
 import { SITE_SECTIONS_CONTENT } from '../../data/siteContent.js';
-
-const TRACK_ICONS = [Bot, Cpu, Radio, ScanEye];
 
 export default function SpeakersSection({ content }) {
   const fallback = SITE_SECTIONS_CONTENT.speakers;
@@ -10,7 +7,6 @@ export default function SpeakersSection({ content }) {
   const title = content?.speakersTitle || fallback.title;
   const description = content?.speakersDescription || fallback.description;
   const items = Array.isArray(content?.speakers) && content.speakers.length ? content.speakers : fallback.items;
-  const loopItems = [...items, ...items];
 
   return (
     <section className="section speakers-section" id="speakers" aria-labelledby="speakers-title">
@@ -23,46 +19,26 @@ export default function SpeakersSection({ content }) {
           </div>
           <span className="speakers-reveal-pill">
             <span className="cockpit-led" aria-hidden="true" />
-            Lineup Announcement
+            4 Confirmed Experts
           </span>
         </div>
 
-        <div className="speakers-marquee-viewport" aria-label="Speaker track announcements">
-          <div className="speakers-marquee-track">
-            {loopItems.map((speaker, idx) => {
-              const Icon = TRACK_ICONS[idx % TRACK_ICONS.length];
-              const trackNum = String((idx % items.length) + 1).padStart(2, '0');
-              return (
-                <article
-                  key={`${speaker.topic}-${idx}`}
-                  className="speaker-banner-card"
-                  aria-hidden={idx >= items.length}
-                >
-                  <div className="speaker-banner-media">
-                    {speaker.image ? (
-                      <img
-                        src={speaker.image}
-                        alt={speaker.name}
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div className="speaker-banner-placeholder" aria-hidden="true">
-                        <Icon size={36} strokeWidth={1.5} />
-                        <span>Track {trackNum}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="speaker-banner-body">
-                    <span className="speaker-roll-topic">{speaker.topic}</span>
-                    <h3 className="speaker-roll-name">{speaker.name}</h3>
-                    <p className="speaker-roll-role">{speaker.role}</p>
-                    <p className="speaker-roll-bio">{speaker.bio}</p>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+        <div className="speakers-experts-grid">
+          {items.map((speaker, idx) => (
+            <article key={`${speaker.name}-${idx}`} className="speaker-expert-card">
+              {speaker.image && (
+                <div className="speaker-expert-poster">
+                  <img src={speaker.image} alt={`${speaker.name} — ${speaker.topic}`} loading="lazy" />
+                </div>
+              )}
+              <div className="speaker-expert-body">
+                <span className="speaker-roll-topic">{speaker.topic}</span>
+                <h3 className="speaker-expert-name">{speaker.name}</h3>
+                <p className="speaker-expert-role">{speaker.role}</p>
+                {speaker.bio && <p className="speaker-expert-bio">{speaker.bio}</p>}
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

@@ -1,32 +1,36 @@
 export const SITE_SECTIONS_CONTENT = {
   speakers: {
     eyebrow: 'Speakers',
-    title: 'Revealing soon...',
-    description: 'Our speaker lineup across IoT & Robotics, Edge AI, Vehicular Technology, and Computer Vision will be announced shortly.',
+    title: 'Meet our experts',
+    description: 'Industry practitioners and academic researchers leading sessions across IoT & Robotics, Edge AI, Vehicular Technology, and 6G connected mobility.',
     items: [
       {
-        name: 'Revealing soon...',
-        role: 'Keynote & Technical Track Speaker',
-        topic: 'IoT & Robotics',
-        bio: 'Stay tuned for our upcoming speaker announcement covering connected devices and intelligent automation.'
+        name: 'Dr. Mani Shekhar Gupta',
+        role: 'IEEE Senior Member · Fellow IETE · Assistant Professor, Adani University',
+        topic: '6G Vehicular Networks',
+        image: '/assets/images/speaker-mani-gupta.jpg',
+        bio: 'AI-Driven Spectrum and Resource Management in 6G Vehicular Networks.'
       },
       {
-        name: 'Revealing soon...',
-        role: 'Keynote & Technical Track Speaker',
+        name: 'Mr. Chintan Patel',
+        role: 'Academic Associate, Indian Institute of Management, Ahmedabad',
         topic: 'Edge AI',
-        bio: 'Stay tuned for our upcoming speaker announcement covering on-device intelligence and low-latency inference.'
+        image: '/assets/images/speaker-chintan-patel.jpg',
+        bio: 'Deploying real-time intelligence and low-latency AI at the edge.'
       },
       {
-        name: 'Revealing soon...',
-        role: 'Keynote & Technical Track Speaker',
+        name: 'Mr. Himanshu Chudasama',
+        role: 'Robotics Engineer, Kevares Autonomous Services · Technical Executive, Allbotix',
+        topic: 'IoT & Robotics',
+        image: '/assets/images/speaker-himanshu-chudasama.jpg',
+        bio: 'Building autonomous robotics systems and connected IoT hardware.'
+      },
+      {
+        name: 'Dr. Manan Pathak',
+        role: 'Senior Manager, Gujarat Energy Research & Management Institute',
         topic: 'Vehicular Technology',
-        bio: 'Stay tuned for our upcoming speaker announcement covering next-gen wireless networks and V2X systems.'
-      },
-      {
-        name: 'Revealing soon...',
-        role: 'Keynote & Technical Track Speaker',
-        topic: 'Computer Vision',
-        bio: 'Stay tuned for our upcoming speaker announcement covering real-time perception and visual intelligence.'
+        image: '/assets/images/speaker-manan-pathak.jpg',
+        bio: 'Advancing intelligent mobility, clean transport, and vehicular systems.'
       }
     ]
   },
@@ -45,7 +49,7 @@ export const SITE_SECTIONS_CONTENT = {
       },
       {
         question: 'Will participants receive certificates or digital badges?',
-        answer: 'Yes. Certificates are distributed during the valedictory session at 4:30 PM, and digital event badges will be unlocked in the Event Badges section.'
+        answer: 'Yes. Certificates are distributed during the valedictory session at 4:30 PM, and digital event badges are available in the Event Badges section.'
       },
       {
         question: 'What should I bring on the event day?',
