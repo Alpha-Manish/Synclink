@@ -25,6 +25,7 @@ import { HERO_MEDIA, ABOUT_MEDIA, DOMAIN_MEDIA, ACTIVITY_MEDIA } from './data/im
 
 const SpeakersSection = lazy(() => import('./components/sections/SpeakersSection.jsx'));
 const FaqSection = lazy(() => import('./components/sections/FaqSection.jsx'));
+const BadgeGeneratorSection = lazy(() => import('./components/sections/BadgeGeneratorSection.jsx'));
 
 const takeawayItems = [
   {
@@ -942,45 +943,9 @@ function PublicSite({ content }) {
           </div>
         </section>
 
-        <section className="section badge-section badge-section-poster" id="badges" aria-labelledby="badges-title">
-          <div className="container">
-            <div className="badge-showcase" data-motion="fade">
-              <div className="badge-showcase-bar">
-                <span className="eyebrow">Digital recognition</span>
-                <span className="badge-preview-state">{content.badgeAccess === 'open' ? 'ACCESS OPEN' : 'ACCESS LOCKED'}</span>
-              </div>
-              <div className="badge-showcase-main">
-                <div className="badge-copy">
-                  <h2 className="section-title" id="badges-title">Event badges</h2>
-                  <p className="lead">
-                    {content.badgeAccess === 'open'
-                      ? safeBadgeUrl
-                        ? 'Badge access is now open. Follow the link to view your event badge.'
-                        : 'Badge access is being prepared. Please check back soon.'
-                      : 'Badge access is currently closed. Check back when SYNCLINK goes live for updates.'}
-                  </p>
-                  {content.badgeAccess === 'open' && safeBadgeUrl ? (
-                    <a className="btn btn-primary" href={safeBadgeUrl} target="_blank" rel="noopener noreferrer">
-                      Open badge access <span aria-hidden="true">↗</span>
-                    </a>
-                  ) : (
-                    <span className="badge-status-pill" role="status">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2ZM10 7a2 2 0 1 1 4 0v2h-4V7Zm2 11a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z" /></svg>
-                      {content.badgeAccess === 'open' ? 'Coming soon' : 'Closed for now'}
-                    </span>
-                  )}
-                </div>
-                <div className="badge-pass-strip" aria-hidden="true">
-                  <span className="badge-preview-mark">S</span>
-                  <div className="badge-pass-meta">
-                    <span className="badge-preview-label">SYNCLINK · 2026</span>
-                    <strong>Digital event badge</strong>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <Suspense fallback={null}>
+          <BadgeGeneratorSection />
+        </Suspense>
 
         <Suspense fallback={null}>
           <FaqSection content={content} />
