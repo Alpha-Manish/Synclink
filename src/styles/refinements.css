@@ -105,8 +105,11 @@
 .hero-domain-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 12px;
   margin-top: 22px;
+  margin-inline: auto;
 }
 
 .hero-domain-strip li {
