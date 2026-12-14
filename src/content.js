@@ -3,19 +3,19 @@ export const STORAGE_KEY = 'synclink-site-content';
 export const DEFAULT_CONTENT = {
   siteName: 'SYNCLINK',
   tagline: 'Synchronizing the Connected Future',
-  heroDescription: 'Explore IoT and robotics, edge AI, aerospace communication, and computer vision through expert-led sessions, practical activities, and interactive experiences.',
+  heroDescription: 'Explore IoT and robotics, edge AI, vehicular technology, and computer vision through expert-led sessions, practical activities, and interactive experiences.',
   eventDate: '2026-12-15',
   venue: 'Aryabhatt Auditorium',
   university: 'Silver Oak University',
   entry: 'No registration fee',
   aboutTitle: 'Explore intelligent systems. Build practical insight.',
-  aboutDescription: 'SYNCLINK brings together connected devices, robotics, edge AI, aerospace communication, and computer vision. Hear from experts, explore real-world applications, and take part in practical activities.',
+  aboutDescription: 'SYNCLINK brings together connected devices, robotics, edge AI, vehicular technology, and computer vision. Hear from experts, explore real-world applications, and take part in practical activities.',
   topicsTitle: 'Four domains shaping an intelligent future',
-  topicsDescription: 'Expert-led sessions and hands-on experiences explore connected devices, edge intelligence, wireless systems, and computer vision.',
+  topicsDescription: 'Expert-led sessions and hands-on experiences explore connected devices, edge intelligence, vehicular technology, and computer vision.',
   topics: [
     { category: 'Domain 01', title: 'IoT & Robotics', description: 'Exploring connected devices, intelligent automation, robotics systems and their applications in modern industries and smart environments.', illustration: 'robotics' },
     { category: 'Domain 02', title: 'Edge AI', description: 'Understanding how artificial intelligence is deployed directly on edge devices, enabling real-time processing, intelligent decision-making and low-latency applications.', illustration: 'edge-ai' },
-    { category: 'Domain 03', title: 'Aerospace & Wireless Communication', description: 'Exploring modern communication technologies, wireless networks, aerospace communication systems and their role in connected and intelligent infrastructure.', illustration: 'aerospace' },
+    { category: 'Domain 03', title: 'Vehicular Technology', description: 'Exploring intelligent mobility, connected vehicles, ADAS, V2X wireless networks and their role in smart transportation infrastructure.', illustration: 'aerospace' },
     { category: 'Domain 04', title: 'Computer Vision', description: 'Understanding how machines interpret and analyse visual information through image processing, object detection, recognition and real-world vision-based applications.', illustration: 'vision' }
   ],
   scheduleTitle: 'Plan your day',
@@ -24,7 +24,7 @@ export const DEFAULT_CONTENT = {
     { start: '09:30', end: '10:00', category: 'Registration', title: 'Registration', description: 'Check in, collect your badge, and get set for the day.' },
     { start: '10:00', end: '10:15', category: 'Welcome', title: 'Opening & Welcome', description: 'Welcome, event overview, and a look at the day ahead.' },
     { start: '10:15', end: '11:30', category: 'Learn', title: 'Technical Session 1', description: 'Explore connected devices, intelligent robotics, and edge AI applications.' },
-    { start: '11:30', end: '12:45', category: 'Learn', title: 'Technical Session 2', description: 'Discover aerospace communication, wireless networks, and computer vision.' },
+    { start: '11:30', end: '12:45', category: 'Learn', title: 'Technical Session 2', description: 'Discover vehicular technology, wireless networks, and computer vision.' },
     { start: '12:45', end: '13:45', category: 'Break', title: 'Lunch Break', description: 'Take a break and connect with other attendees.' },
     { start: '13:45', end: '15:15', category: 'Explore', title: 'Hands-on Activities', description: 'Try guided activities and put the technology into practice.' },
     { start: '15:15', end: '16:30', category: 'Experience', title: 'Interactive Experiences', description: 'Get involved with demonstrations and practical experiences.' },
@@ -47,7 +47,7 @@ export const DEFAULT_CONTENT = {
   venueMapUrl: 'https://maps.google.com/maps?q=Silver%20Oak%20University%2C%20Gota%2C%20Ahmedabad%2C%20Gujarat%20382481&t=&z=15&ie=UTF8&iwloc=&output=embed',
   venueAddress: '352/353, Silver Oak University, 370/371, near Bhavik Publication, Gota, Ahmedabad, Gujarat 382481',
   speakersTitle: 'Revealing soon...',
-  speakersDescription: 'Our speaker lineup across IoT & Robotics, Edge AI, Aerospace & Wireless Communication, and Computer Vision will be announced shortly.',
+  speakersDescription: 'Our speaker lineup across IoT & Robotics, Edge AI, Vehicular Technology, and Computer Vision will be announced shortly.',
   speakers: [
     {
       name: 'Revealing soon...',
@@ -66,7 +66,7 @@ export const DEFAULT_CONTENT = {
     {
       name: 'Revealing soon...',
       role: 'Keynote & Technical Track Speaker',
-      topic: 'Aerospace & Wireless Communication',
+      topic: 'Vehicular Technology',
       image: '',
       bio: 'Stay tuned for our upcoming speaker announcement covering next-gen wireless networks and V2X systems.'
     },
@@ -153,7 +153,7 @@ export const CONTENT_GROUPS = [
         options: [
           { value: 'robotics', label: 'IoT & Robotics Vector' },
           { value: 'edge-ai', label: 'Edge AI Chip Vector' },
-          { value: 'aerospace', label: 'Aerospace & Wireless Vector' },
+          { value: 'aerospace', label: 'Vehicular & Wireless Vector' },
           { value: 'vision', label: 'Computer Vision Vector' }
         ]
       }

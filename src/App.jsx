@@ -37,7 +37,7 @@ const takeawayItems = [
   },
   {
     title: 'Connect across distances',
-    description: 'Discover how wireless and aerospace communication support infrastructure.'
+    description: 'Discover how vehicular technology and wireless communication support smart infrastructure.'
   },
   {
     title: 'Give machines visual insight',
@@ -54,7 +54,7 @@ function getTopicKind(topic, index) {
   if (topic?.illustration && TOPIC_ILLUSTRATIONS[topic.illustration]) return topic.illustration;
   const text = `${topic?.category || ''} ${topic?.title || ''}`.toLowerCase();
   if (/vision|image|camera|object detection|recognition/.test(text)) return 'vision';
-  if (/aerospace|wireless|communication|satellite|network/.test(text)) return 'aerospace';
+  if (/vehicular|mobility|adas|v2x|aerospace|wireless|communication|satellite|network/.test(text)) return 'aerospace';
   if (/edge|artificial intelligence|\bai\b|low.latency|chip/.test(text)) return 'edge-ai';
   if (/iot|robot|automation|connected device|smart environment/.test(text)) return 'robotics';
   return ['robotics', 'edge-ai', 'aerospace', 'vision'][index] || 'vision';
@@ -100,7 +100,7 @@ function useContent() {
 function EventTechIllustration() {
   return (
     <figure className="illustration">
-      <svg viewBox="0 0 560 240" role="img" aria-label="Connected robotics, edge AI, aerospace communication, and computer vision">
+      <svg viewBox="0 0 560 240" role="img" aria-label="Connected robotics, edge AI, vehicular technology, and computer vision">
         <rect x="0" y="0" width="560" height="220" rx="6" fill="#0A2235" />
         <g fill="none" stroke="#2878A5" strokeWidth="2">
           <path d="M142 112H210M338 112h48M274 70V43m0 142v-24" strokeDasharray="5 6" />
@@ -128,7 +128,7 @@ function EventTechIllustration() {
           <path d="M62 24V9m-8 15 8-11 8 11M44 41H10v28h34m42-28h34v28H86" fill="none" stroke="#EAF4FB" strokeWidth="2" />
           <path d="M10 47h34m42 0h34m-76-11h34m8 0h34m-76 21h34m8 0h34" stroke="#8DD5F1" strokeWidth="2" />
           <path d="M50 59v12q12 10 24 0V59" fill="#12334B" stroke="#EAF4FB" strokeWidth="2" />
-          <text x="62" y="94" textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="9" fill="#EAF4FB">AEROSPACE LINK</text>
+          <text x="62" y="94" textAnchor="middle" fontFamily="IBM Plex Mono, monospace" fontSize="9" fill="#EAF4FB">VEHICULAR TECH</text>
         </g>
         <g transform="translate(432 151)">
           <rect x="0" y="8" width="58" height="37" rx="8" fill="#2878A5" stroke="#EAF4FB" strokeWidth="2" />

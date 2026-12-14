@@ -2,7 +2,7 @@ export const SITE_SECTIONS_CONTENT = {
   speakers: {
     eyebrow: 'Speakers',
     title: 'Revealing soon...',
-    description: 'Our speaker lineup across IoT & Robotics, Edge AI, Aerospace & Wireless Communication, and Computer Vision will be announced shortly.',
+    description: 'Our speaker lineup across IoT & Robotics, Edge AI, Vehicular Technology, and Computer Vision will be announced shortly.',
     items: [
       {
         name: 'Revealing soon...',
@@ -19,7 +19,7 @@ export const SITE_SECTIONS_CONTENT = {
       {
         name: 'Revealing soon...',
         role: 'Keynote & Technical Track Speaker',
-        topic: 'Aerospace & Wireless Communication',
+        topic: 'Vehicular Technology',
         bio: 'Stay tuned for our upcoming speaker announcement covering next-gen wireless networks and V2X systems.'
       },
       {

@@ -42,8 +42,8 @@ export const DOMAIN_MEDIA = {
     objectPosition: 'center center'
   },
   aerospace: {
-    src: '/assets/images/domain-aerospace.jpg',
-    alt: 'Aerospace and Wireless Communication satellite assembly',
+    src: '/assets/images/domain-vehicular.jpg',
+    alt: 'Vehicular Technology connected autonomous test vehicle with ADAS and V2X sensors',
     objectPosition: 'center center'
   },
   vision: {
