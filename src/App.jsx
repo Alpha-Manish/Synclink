@@ -165,7 +165,7 @@ function CountdownCard({ content, now }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [fullscreenError, setFullscreenError] = useState('');
   const start = getScheduleTimestamp('2026-12-15', content.schedule[0]?.start || '09:30');
-  const end = getScheduleTimestamp('2026-12-15', content.schedule[7]?.end || '17:30');
+  const end = getScheduleTimestamp('2026-12-15', content.schedule[8]?.end || content.schedule[7]?.end || '17:00');
   const difference = Math.max(0, start - now);
   const total = Math.floor(difference / 1000);
   const heading = now < start ? 'Event starts in' : now < end ? 'Happening now' : 'Event concluded';
@@ -513,7 +513,7 @@ function PublicSite({ content }) {
   const trainRef = useRef(null);
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const startTime = content.schedule[0].start;
-  const endTime = content.schedule[7].end;
+  const endTime = content.schedule[8]?.end || content.schedule[7].end;
   const activeIndex = content.schedule.findIndex((item) => item.end && now >= getScheduleTimestamp(content.eventDate, item.start) && now < getScheduleTimestamp(content.eventDate, item.end));
   const timeRange = `${formatClock(startTime)} to ${formatClock(endTime)}`;
   const locationLine = `${content.venue}, ${content.university}`;

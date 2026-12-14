@@ -21,15 +21,15 @@ export const DEFAULT_CONTENT = {
   scheduleTitle: 'Plan your day',
   scheduleDescription: 'The schedule is tentative and may be updated during final planning.',
   schedule: [
-    { start: '09:30', end: '10:00', category: 'Registration', title: 'Registration', description: 'Check in, collect your badge, and get set for the day.' },
-    { start: '10:00', end: '10:15', category: 'Welcome', title: 'Opening & Welcome', description: 'Welcome, event overview, and a look at the day ahead.' },
-    { start: '10:15', end: '11:30', category: 'Learn', title: 'Technical Session 1', description: 'Explore connected devices, intelligent robotics, and edge AI applications.' },
-    { start: '11:30', end: '12:45', category: 'Learn', title: 'Technical Session 2', description: 'Discover vehicular technology, wireless networks, and computer vision.' },
-    { start: '12:45', end: '13:45', category: 'Break', title: 'Lunch Break', description: 'Take a break and connect with other attendees.' },
-    { start: '13:45', end: '15:15', category: 'Explore', title: 'Hands-on Activities', description: 'Try guided activities and put the technology into practice.' },
-    { start: '15:15', end: '16:30', category: 'Experience', title: 'Interactive Experiences', description: 'Get involved with demonstrations and practical experiences.' },
-    { start: '16:30', end: '17:30', category: 'Ceremony', title: 'Valedictory & Certificates', description: 'Closing remarks, feedback, and certificate distribution.' },
-    { start: '17:30', end: '', category: 'Closing', title: 'Event Ends', description: 'Thanks for being part of SYNCLINK.' }
+    { start: '09:00', end: '10:00', category: 'Registration', title: 'Registration', description: 'Check in, collect your badge, and get set for the day.' },
+    { start: '10:10', end: '10:25', category: 'Welcome', title: 'Inauguration', description: 'Welcome, event overview, and a look at the day ahead.' },
+    { start: '10:30', end: '11:30', category: 'Learn', title: 'Session 1', description: 'Explore connected devices, intelligent robotics, and edge AI applications.' },
+    { start: '11:30', end: '12:40', category: 'Explore', title: 'Hands-On 1', description: 'Try guided hands-on activities and put the technology into practice.' },
+    { start: '12:45', end: '13:50', category: 'Break', title: 'Break', description: 'Take a break and connect with other attendees.' },
+    { start: '14:00', end: '14:50', category: 'Explore', title: 'Hands-On 2', description: 'Get involved with interactive demonstrations and practical sessions.' },
+    { start: '15:00', end: '15:40', category: 'Learn', title: 'Session 2', description: 'Discover vehicular technology, wireless networks, and smart mobility.' },
+    { start: '15:40', end: '16:30', category: 'Learn', title: 'Session 3', description: 'Explore computer vision, object detection, and real-world perception.' },
+    { start: '16:30', end: '17:00', category: 'Closing', title: 'Closing & Snacks', description: 'Closing remarks, feedback, certificate distribution, and snacks.' }
   ],
   venueTitle: 'Join us on 15 December',
   ctaTitle: 'Free to attend',
@@ -357,6 +357,9 @@ function normalize(saved) {
   }
   if (result.speakers[2]?.topic === 'Aerospace & Wireless Communication') {
     result.speakers[2] = { ...DEFAULT_CONTENT.speakers[2] };
+  }
+  if (result.schedule[1]?.title === 'Opening & Welcome' && result.schedule[8]?.title === 'Event Ends') {
+    result.schedule = clone(DEFAULT_CONTENT.schedule);
   }
   return result;
 }
