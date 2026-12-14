@@ -336,8 +336,27 @@ function normalize(saved) {
   if (saved.topicsTitle === PREVIOUS_DEFAULT_TOPICS_TITLE) {
     result.topicsTitle = DEFAULT_CONTENT.topicsTitle;
   }
-  if (saved.topicsDescription === PREVIOUS_DEFAULT_TOPICS_DESCRIPTION) {
+  if (saved.topicsDescription === PREVIOUS_DEFAULT_TOPICS_DESCRIPTION ||
+      saved.topicsDescription === 'Expert-led sessions and hands-on experiences explore connected devices, edge intelligence, wireless systems, and computer vision.') {
     result.topicsDescription = DEFAULT_CONTENT.topicsDescription;
+  }
+  if (result.heroDescription === 'Explore IoT and robotics, edge AI, aerospace communication, and computer vision through expert-led sessions, practical activities, and interactive experiences.') {
+    result.heroDescription = DEFAULT_CONTENT.heroDescription;
+  }
+  if (result.aboutDescription === 'SYNCLINK brings together connected devices, robotics, edge AI, aerospace communication, and computer vision. Hear from experts, explore real-world applications, and take part in practical activities.') {
+    result.aboutDescription = DEFAULT_CONTENT.aboutDescription;
+  }
+  if (result.topics[2]?.title === 'Aerospace & Wireless Communication') {
+    result.topics[2] = { ...DEFAULT_CONTENT.topics[2] };
+  }
+  if (result.schedule[3]?.description === 'Discover aerospace communication, wireless networks, and computer vision.') {
+    result.schedule[3] = { ...result.schedule[3], description: DEFAULT_CONTENT.schedule[3].description };
+  }
+  if (typeof result.speakersDescription === 'string' && result.speakersDescription.includes('Aerospace & Wireless Communication')) {
+    result.speakersDescription = DEFAULT_CONTENT.speakersDescription;
+  }
+  if (result.speakers[2]?.topic === 'Aerospace & Wireless Communication') {
+    result.speakers[2] = { ...DEFAULT_CONTENT.speakers[2] };
   }
   return result;
 }
