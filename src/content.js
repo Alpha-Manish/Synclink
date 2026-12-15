@@ -23,13 +23,13 @@ export const DEFAULT_CONTENT = {
   schedule: [
     { start: '09:00', end: '10:00', category: 'Registration', title: 'Registration', description: 'Check in, collect your badge, and get set for the day.' },
     { start: '10:10', end: '10:25', category: 'Welcome', title: 'Inauguration', description: 'Welcome, event overview, and a look at the day ahead.' },
-    { start: '10:30', end: '11:30', category: 'Learn', title: 'Session 1', description: 'Explore connected devices, intelligent robotics, and edge AI applications.' },
-    { start: '11:30', end: '12:40', category: 'Explore', title: 'Hands-On 1', description: 'Try guided hands-on activities and put the technology into practice.' },
-    { start: '12:45', end: '13:50', category: 'Break', title: 'Break', description: 'Take a break and connect with other attendees.' },
-    { start: '14:00', end: '14:50', category: 'Explore', title: 'Hands-On 2', description: 'Get involved with interactive demonstrations and practical sessions.' },
-    { start: '15:00', end: '15:40', category: 'Learn', title: 'Session 2', description: 'Discover vehicular technology, wireless networks, and smart mobility.' },
-    { start: '15:40', end: '16:30', category: 'Learn', title: 'Session 3', description: 'Explore computer vision, object detection, and real-world perception.' },
-    { start: '16:30', end: '17:00', category: 'Closing', title: 'Closing & Snacks', description: 'Closing remarks, feedback, certificate distribution, and snacks.' }
+    { start: '10:30', end: '11:30', category: 'Learn', title: 'Session 1', description: 'AI-Driven Spectrum and Resource Management in 6G Vehicular Networks.' },
+    { start: '11:30', end: '12:30', category: 'Explore', title: 'Hands-On 1', description: 'Edge AI — deploying real-time intelligence at the edge.' },
+    { start: '12:30', end: '13:30', category: 'Break', title: 'Break', description: 'Take a break and connect with other attendees.' },
+    { start: '13:30', end: '14:30', category: 'Explore', title: 'Hands-On 2', description: 'Computer Vision — practical object detection and perception.' },
+    { start: '14:30', end: '15:30', category: 'Learn', title: 'Session 2', description: 'IoT & Robotics — connected devices and intelligent automation.' },
+    { start: '15:30', end: '16:30', category: 'Learn', title: 'Session 3', description: 'Vehicular Technology — intelligent mobility and connected vehicles.' },
+    { start: '16:30', end: '', category: 'Closing', title: 'Event Conclusion', description: 'Closing remarks, feedback, and event conclusion.' }
   ],
   venueTitle: 'Join us on 15 December',
   ctaTitle: 'Free to attend',
@@ -64,10 +64,10 @@ export const DEFAULT_CONTENT = {
       bio: 'Deploying real-time intelligence and low-latency AI at the edge.'
     },
     {
-      name: 'Mr. Himanshu Chudasama',
-      role: 'Robotics Engineer, Kevares Autonomous Services · Technical Executive, Allbotix',
+      name: 'Mr. Dharm Patel & Mr. Vinit Dodiya',
+      role: 'IoT & Robotics Speakers',
       topic: 'IoT & Robotics',
-      image: '/assets/images/speaker-himanshu-chudasama.jpg',
+      image: '/assets/images/speaker-dharm-vinit.jpg',
       bio: 'Building autonomous robotics systems and connected IoT hardware.'
     },
     {
@@ -355,10 +355,16 @@ function normalize(saved) {
   if (typeof result.speakersDescription === 'string' && result.speakersDescription.includes('Aerospace & Wireless Communication')) {
     result.speakersDescription = DEFAULT_CONTENT.speakersDescription;
   }
-  if (result.speakers[2]?.topic === 'Aerospace & Wireless Communication') {
+  if (result.speakers[2]?.topic === 'Aerospace & Wireless Communication' ||
+      result.speakers[2]?.name === 'Mr. Himanshu Chudasama' ||
+      result.speakers[2]?.image === '/assets/images/speaker-himanshu-chudasama.jpg' ||
+      result.speakers[2]?.role === 'Session 4 Speakers · IoT & Robotics') {
     result.speakers[2] = { ...DEFAULT_CONTENT.speakers[2] };
   }
-  if (result.schedule[1]?.title === 'Opening & Welcome' && result.schedule[8]?.title === 'Event Ends') {
+  if ((result.schedule[1]?.title === 'Opening & Welcome' && result.schedule[8]?.title === 'Event Ends') ||
+      (result.schedule[2]?.title === 'Session 1' && result.schedule[8]?.title === 'Closing & Snacks') ||
+      result.schedule[2]?.title === 'Session 1 – Mani Shekhar Gupta Sir' ||
+      result.schedule[3]?.title === 'Hands-on Session 1') {
     result.schedule = clone(DEFAULT_CONTENT.schedule);
   }
   if (result.speakersTitle === 'Revealing soon...') {

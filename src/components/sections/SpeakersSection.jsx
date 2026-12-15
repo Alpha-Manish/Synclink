@@ -19,7 +19,7 @@ export default function SpeakersSection({ content }) {
           </div>
           <span className="speakers-reveal-pill">
             <span className="cockpit-led" aria-hidden="true" />
-            4 Confirmed Experts
+            5 Confirmed Experts
           </span>
         </div>
 

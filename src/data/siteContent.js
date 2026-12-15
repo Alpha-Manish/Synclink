@@ -19,10 +19,10 @@ export const SITE_SECTIONS_CONTENT = {
         bio: 'Deploying real-time intelligence and low-latency AI at the edge.'
       },
       {
-        name: 'Mr. Himanshu Chudasama',
-        role: 'Robotics Engineer, Kevares Autonomous Services · Technical Executive, Allbotix',
+        name: 'Mr. Dharm Patel & Mr. Vinit Dodiya',
+        role: 'IoT & Robotics Speakers',
         topic: 'IoT & Robotics',
-        image: '/assets/images/speaker-himanshu-chudasama.jpg',
+        image: '/assets/images/speaker-dharm-vinit.jpg',
         bio: 'Building autonomous robotics systems and connected IoT hardware.'
       },
       {
